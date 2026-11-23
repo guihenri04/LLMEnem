@@ -1,0 +1,103 @@
+# Correções do pacote sobre os dados do INEP.
+#
+# O INEP publica o gabarito em dois lugares: no arquivo de itens (a resposta
+# de cada questão) e no arquivo de resultados (TX_GABARITO_*, o gabarito do
+# caderno inteiro). Em alguns cadernos os dois discordam. As decisões abaixo
+# dizem qual vale em cada caso. O 02_padronizar.py aplica cada uma e registra
+# toda mudança em correcoes.csv, com o valor original do INEP.
+#
+# Além das decisões listadas aqui, valem duas regras gerais, aplicadas ao
+# gabarito do arquivo de resultados:
+#   1. questão anulada no arquivo de itens aparece como X no gabarito;
+#   2. gabarito ausente (só hifens) é preenchido com o gabarito dos itens.
+# Qualquer outra diferença entre os dois arquivos NÃO é alterada sozinha: o
+# 04_validar.py acusa, e a decisão entra aqui.
+#
+# Campos:
+#   ano, item           qual questão (CO_ITEM) de qual edição
+#   provas              cadernos a que a decisão se aplica; sem este campo,
+#                       vale para todos os cadernos do ano em que o item aparece
+#   so_neste_caderno    true quando o problema é do caderno, não da questão: o
+#                       item continua normal nos outros cadernos e em itens_unicos
+#   motivo              vai para o correcoes.csv
+
+# ---------------------------------------------------------------------------
+# anular: a questão sai da correção. Em itens, gabarito X, IN_ITEM_ABAN = 1 e
+# parâmetros vazios; no gabarito de resultados, X na posição da questão.
+
+[[anular]]
+ano = 2021
+item = "84880"
+motivo_aban = "Anulado"
+motivo = "Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+
+[[anular]]
+ano = 2017
+item = "39670"
+provas = ["409"]
+so_neste_caderno = true
+motivo = "No caderno 409 (ledor), o arquivo de itens diz D e o de resultados diz E. Com 587 participantes não dá para afirmar a letra; a questão foi retirada deste caderno."
+
+[[anular]]
+ano = 2017
+item = "29586"
+provas = ["409"]
+so_neste_caderno = true
+motivo = "No caderno 409 (ledor), o arquivo de itens diz B e o de resultados diz C. Com 587 participantes não dá para afirmar a letra; a questão foi retirada deste caderno."
+
+# ---------------------------------------------------------------------------
+# trocar_gabarito: o gabarito do arquivo de itens passa a ser o informado.
+
+[[trocar_gabarito]]
+ano = 2009
+item = "58542"
+gabarito = "A"
+motivo = "Erro de digitação na linha do caderno 72: os outros três cadernos da mesma questão e o gabarito do arquivo de resultados dizem A."
+
+[[trocar_gabarito]]
+ano = 2025
+item = "158737"
+gabarito = "D"
+motivo = "O arquivo de itens diz B; o gabarito do arquivo de resultados diz D, e mais de 90% dos participantes dos cadernos 1549, 1551 e 1552 marcaram D, com nota bem maior."
+
+[[trocar_gabarito]]
+ano = 2017
+item = "23844"
+gabarito = "B"
+motivo = "O item só aparece no caderno 413 (videoprova em Libras). O arquivo de itens diz D e o de resultados diz B; entre cerca de 2.500 participantes, quem marcou B teve nota maior."
+
+# ---------------------------------------------------------------------------
+# trocar_habilidade: a habilidade (CO_HABILIDADE) passa a ser a informada.
+
+[[trocar_habilidade]]
+ano = 2023
+item = "86783"
+habilidade = 22
+motivo = "O arquivo de itens traz habilidade 22 em seis cadernos e 4 nos três cadernos rosa. A questão pede o cálculo de um nível sonoro com logaritmo, o que corresponde à H22 da matriz (conhecimentos algébricos), não à H4 (razoabilidade de um resultado numérico)."
+
+# ---------------------------------------------------------------------------
+# usar_itens_de: os itens do caderno estão sob outro código (provas.CO_PROVA_ITENS).
+
+[[usar_itens_de]]
+ano = 2013
+prova = "187"
+usar = "169"
+motivo = "Os itens listados sob o código 187 (ledor) não correspondem à prova: há dois itens por questão e nenhum dos conjuntos bate com o gabarito. O gabarito do arquivo de resultados é idêntico ao do caderno regular 169."
+
+[[usar_itens_de]]
+ano = 2013
+prova = "188"
+usar = "173"
+motivo = "Os itens listados sob o código 188 (ledor) não correspondem à prova: há dois itens por questão e nenhum dos conjuntos bate com o gabarito. O gabarito do arquivo de resultados é idêntico ao do caderno regular 173."
+
+[[usar_itens_de]]
+ano = 2013
+prova = "189"
+usar = "176"
+motivo = "Os itens listados sob o código 189 (ledor) não correspondem à prova: há dois itens por questão e nenhum dos conjuntos bate com o gabarito. O gabarito do arquivo de resultados é idêntico ao do caderno regular 176."
+
+[[usar_itens_de]]
+ano = 2013
+prova = "190"
+usar = "180"
+motivo = "Os itens listados sob o código 190 (ledor) não correspondem à prova: há dois itens por questão e nenhum dos conjuntos bate com o gabarito. O gabarito do arquivo de resultados é idêntico ao do caderno regular 180."
