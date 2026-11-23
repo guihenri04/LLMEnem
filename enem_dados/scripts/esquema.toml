@@ -1,0 +1,236 @@
+# Mapa de esquema do pacote enem_dados.
+#
+# Este arquivo diz, para cada tabela do pacote, quais colunas ela tem, em que
+# ordem, de que tipo, e de qual arquivo do INEP cada uma vem. É o único lugar
+# que precisa mudar quando sai um ano novo: se o INEP criar ou renomear uma
+# coluna, o 02_padronizar.py para com uma mensagem dizendo qual coluna de qual
+# ano não está no mapa.
+#
+# Tipos disponíveis (a conversão está em 02_padronizar.py):
+#   codigo     texto sem espaços nas pontas. Identificadores e códigos (CO_*,
+#              NU_INSCRICAO, SG_*) e categorias que usam letras em algum ano.
+#   inteiro    número inteiro. Categorias numéricas (TP_*), ano, posição.
+#   indicador  0 ou 1 (IN_*).
+#   decimal    número com casas decimais (notas e parâmetros da TRI).
+#   texto      texto livre: tira espaços das pontas e conserta acentos que
+#              vieram quebrados do INEP.
+#   vetor      texto copiado sem aparar espaços. Usado nas sequências de
+#              respostas e gabaritos, em que a posição de cada caractere importa.
+#              (Os gabaritos ainda passam pelas correções de correcoes.toml.)
+#
+# Em todos os tipos, campo vazio vira NULL. Coluna que não existe num ano
+# aparece na tabela daquele ano inteira NULL.
+#
+# "fontes" lista as tabelas brutas (saída do 01_extrair_converter.py) que
+# alimentam a tabela. Cada ano vem de uma única fonte; "desde" e "ate"
+# restringem os anos em que uma fonte vale.
+
+versao = 1
+
+# ---------------------------------------------------------------------------
+[tabelas.participantes]
+descricao = "Perfil de cada inscrito e respostas ao questionário socioeconômico. Uma linha por inscrito."
+chave = ["NU_INSCRICAO"]
+particionada = true
+fontes = [
+  { bruta = "microdados", ate = 2023 },
+  { bruta = "participantes", desde = 2024 },
+]
+# as colunas Q* entram depois das listadas abaixo, sempre como "codigo" e com
+# o nome no formato Q001 (2009 usa Q1 e 2010 usa Q01)
+questionario = true
+colunas = [
+  ["NU_INSCRICAO",                "codigo"],
+  ["NU_ANO",                      "inteiro"],
+  ["TP_FAIXA_ETARIA",             "inteiro"],
+  ["TP_SEXO",                     "codigo"],   # M/F; em 2012 vem 0/1
+  ["TP_ESTADO_CIVIL",             "inteiro"],
+  ["TP_COR_RACA",                 "inteiro"],
+  ["TP_NACIONALIDADE",            "inteiro"],
+  ["TP_ST_CONCLUSAO",             "inteiro"],
+  ["TP_ANO_CONCLUIU",             "inteiro"],  # código relativo ao ano da edição; em 2012 e 2013 é o próprio ano
+  ["TP_ESCOLA",                   "inteiro"],
+  ["TP_ENSINO",                   "inteiro"],
+  ["IN_TREINEIRO",                "indicador"],
+  ["IN_CERTIFICADO",              "indicador"],
+  ["NO_ENTIDADE_CERTIFICACAO",    "texto"],
+  ["CO_UF_ENTIDADE_CERTIFICACAO", "codigo"],
+  ["SG_UF_ENTIDADE_CERTIFICACAO", "codigo"],
+  ["IN_QSE",                      "indicador"],
+  ["CO_MUNICIPIO_PROVA",          "codigo"],
+  ["NO_MUNICIPIO_PROVA",          "texto"],
+  ["CO_UF_PROVA",                 "codigo"],
+  ["SG_UF_PROVA",                 "codigo"],
+]
+
+# nome no arquivo do INEP -> nome padronizado, só nos anos em que difere
+[tabelas.participantes.renomear]
+2013 = { ANO_CONCLUIU = "TP_ANO_CONCLUIU" }
+
+# ---------------------------------------------------------------------------
+[tabelas.resultados]
+descricao = "Escola, presença, cadernos, notas, respostas e redação. Uma linha por inscrito."
+chave = ["NU_INSCRICAO", "NU_SEQUENCIAL"]
+particionada = true
+fontes = [
+  { bruta = "microdados", ate = 2023 },
+  { bruta = "resultados", desde = 2024 },
+]
+colunas = [
+  ["NU_INSCRICAO",            "codigo"],   # até 2023
+  ["NU_SEQUENCIAL",           "codigo"],   # de 2024 em diante; não liga com NU_INSCRICAO
+  ["NU_ANO",                  "inteiro"],
+  ["CO_ESCOLA",               "codigo"],
+  ["CO_MUNICIPIO_ESC",        "codigo"],
+  ["NO_MUNICIPIO_ESC",        "texto"],
+  ["CO_UF_ESC",               "codigo"],
+  ["SG_UF_ESC",               "codigo"],
+  ["TP_DEPENDENCIA_ADM_ESC",  "inteiro"],
+  ["TP_LOCALIZACAO_ESC",      "inteiro"],
+  ["TP_SIT_FUNC_ESC",         "inteiro"],
+  ["CO_MUNICIPIO_PROVA",      "codigo"],
+  ["NO_MUNICIPIO_PROVA",      "texto"],
+  ["CO_UF_PROVA",             "codigo"],
+  ["SG_UF_PROVA",             "codigo"],
+  ["TP_PRESENCA_CN",          "inteiro"],
+  ["TP_PRESENCA_CH",          "inteiro"],
+  ["TP_PRESENCA_LC",          "inteiro"],
+  ["TP_PRESENCA_MT",          "inteiro"],
+  ["CO_PROVA_CN",             "codigo"],
+  ["CO_PROVA_CH",             "codigo"],
+  ["CO_PROVA_LC",             "codigo"],
+  ["CO_PROVA_MT",             "codigo"],
+  ["NU_NOTA_CN",              "decimal"],
+  ["NU_NOTA_CH",              "decimal"],
+  ["NU_NOTA_LC",              "decimal"],
+  ["NU_NOTA_MT",              "decimal"],
+  ["TX_RESPOSTAS_CN",         "vetor"],
+  ["TX_RESPOSTAS_CH",         "vetor"],
+  ["TX_RESPOSTAS_LC",         "vetor"],
+  ["TX_RESPOSTAS_MT",         "vetor"],
+  ["TP_LINGUA",               "inteiro"],
+  ["TX_GABARITO_CN",          "vetor"],
+  ["TX_GABARITO_CH",          "vetor"],
+  ["TX_GABARITO_LC",          "vetor"],
+  ["TX_GABARITO_MT",          "vetor"],
+  ["TP_STATUS_REDACAO",       "codigo"],   # letras até 2012, números depois
+  ["NU_NOTA_COMP1",           "decimal"],
+  ["NU_NOTA_COMP2",           "decimal"],
+  ["NU_NOTA_COMP3",           "decimal"],
+  ["NU_NOTA_COMP4",           "decimal"],
+  ["NU_NOTA_COMP5",           "decimal"],
+  ["NU_NOTA_REDACAO",         "decimal"],
+]
+
+# ---------------------------------------------------------------------------
+[tabelas.redacao_avaliadores]
+descricao = "Notas da redação dadas por cada avaliador (até quatro). Uma linha por inscrito, de 2019 em diante."
+chave = ["NU_INSCRICAO", "NU_SEQUENCIAL"]
+particionada = true
+fontes = [
+  { bruta = "redacao", ate = 2024 },       # arquivo complementar do INEP
+  { bruta = "resultados", desde = 2025 },  # em 2025 as colunas vêm dentro do RESULTADOS
+]
+colunas = [
+  ["NU_INSCRICAO",          "codigo"],   # até 2024
+  ["NU_SEQUENCIAL",         "codigo"],   # de 2025 em diante
+  ["NU_ANO",                "inteiro"],
+  ["TP_STATUS_REDACAO",     "codigo"],
+  ["NU_NOTA_COMP1",         "decimal"],
+  ["NU_NOTA_COMP2",         "decimal"],
+  ["NU_NOTA_COMP3",         "decimal"],
+  ["NU_NOTA_COMP4",         "decimal"],
+  ["NU_NOTA_COMP5",         "decimal"],
+  ["NU_NOTA_REDACAO",       "decimal"],
+  ["TP_STATUS_REDACAO_AV1", "codigo"],
+  ["NU_NOTA_AV1",           "decimal"],
+  ["NU_NOTA_COMP1_AV1",     "decimal"],
+  ["NU_NOTA_COMP2_AV1",     "decimal"],
+  ["NU_NOTA_COMP3_AV1",     "decimal"],
+  ["NU_NOTA_COMP4_AV1",     "decimal"],
+  ["NU_NOTA_COMP5_AV1",     "decimal"],
+  ["TP_STATUS_REDACAO_AV2", "codigo"],
+  ["NU_NOTA_AV2",           "decimal"],
+  ["NU_NOTA_COMP1_AV2",     "decimal"],
+  ["NU_NOTA_COMP2_AV2",     "decimal"],
+  ["NU_NOTA_COMP3_AV2",     "decimal"],
+  ["NU_NOTA_COMP4_AV2",     "decimal"],
+  ["NU_NOTA_COMP5_AV2",     "decimal"],
+  ["TP_STATUS_REDACAO_AV3", "codigo"],
+  ["NU_NOTA_AV3",           "decimal"],
+  ["NU_NOTA_COMP1_AV3",     "decimal"],
+  ["NU_NOTA_COMP2_AV3",     "decimal"],
+  ["NU_NOTA_COMP3_AV3",     "decimal"],
+  ["NU_NOTA_COMP4_AV3",     "decimal"],
+  ["NU_NOTA_COMP5_AV3",     "decimal"],
+  ["TP_STATUS_REDACAO_AV4", "codigo"],
+  ["NU_NOTA_AV4",           "decimal"],
+  ["NU_NOTA_COMP1_AV4",     "decimal"],
+  ["NU_NOTA_COMP2_AV4",     "decimal"],
+  ["NU_NOTA_COMP3_AV4",     "decimal"],
+  ["NU_NOTA_COMP4_AV4",     "decimal"],
+  ["NU_NOTA_COMP5_AV4",     "decimal"],
+]
+
+# ---------------------------------------------------------------------------
+[tabelas.habitos_estudo]
+descricao = "Questionário de hábitos de estudo durante a pandemia, aplicado só em 2022. Uma linha por inscrito que recebeu o questionário."
+chave = ["NU_INSCRICAO"]
+particionada = true
+fontes = [{ bruta = "habitos_estudo" }]
+questionario = true
+colunas = [
+  ["NU_INSCRICAO", "codigo"],
+  ["NU_ANO",       "inteiro"],   # não vem no arquivo; é preenchido com o ano da edição
+  ["TP_RESPOSTA",  "inteiro"],
+]
+
+# ---------------------------------------------------------------------------
+[tabelas.itens]
+descricao = "Itens das provas objetivas. Uma linha por item em cada caderno (e por língua, nos itens de língua estrangeira)."
+chave = ["NU_ANO", "CO_PROVA", "CO_POSICAO", "TP_LINGUA"]
+particionada = false
+fontes = [{ bruta = "itens" }]
+colunas = [
+  ["NU_ANO",            "inteiro"],   # não vem no arquivo; é preenchido com o ano da edição
+  ["CO_PROVA",          "codigo"],
+  ["SG_AREA",           "codigo"],
+  ["TX_COR",            "texto"],
+  ["TP_LINGUA",         "inteiro"],
+  ["CO_POSICAO",        "inteiro"],   # número da questão no caderno; inteiro para poder ordenar
+  ["CO_ITEM",           "codigo"],
+  ["TX_GABARITO",       "codigo"],
+  ["CO_HABILIDADE",     "inteiro"],   # número da habilidade na matriz de referência (1 a 30)
+  ["IN_ITEM_ADAPTADO",  "indicador"],
+  ["IN_ITEM_ABAN",      "indicador"],
+  ["TX_MOTIVO_ABAN",    "texto"],
+  ["NU_PARAM_A",        "decimal"],
+  ["NU_PARAM_B",        "decimal"],
+  ["NU_PARAM_C",        "decimal"],
+  ["TP_VERSAO_DIGITAL", "inteiro"],
+]
+
+# colunas que o 02_padronizar.py acrescenta, calculadas a partir dos dados
+[tabelas.itens.derivadas]
+TX_DESCRICAO_PROVA = { tipo = "texto", descricao = "Rótulo que o dicionário do INEP dá ao caderno, por exemplo 'Azul (Reaplicação)'. NULL quando o dicionário daquele ano não lista o código da prova." }
+TP_APLICACAO = { tipo = "codigo", descricao = "Aplicação a que o caderno pertence: 'regular', 'reaplicacao' (reaplicação e PPL), 'digital' ou 'belem' (aplicação específica de Belém, Ananindeua e Marituba em 2025). NULL quando não foi possível determinar." }
+TP_FONTE_APLICACAO = { tipo = "codigo", descricao = "De onde veio TP_APLICACAO: 'dicionario' (rótulo do INEP para o código da prova) ou 'inferida' (o caderno não tem rótulo, mas compartilha os itens com cadernos rotulados)." }
+
+# ---------------------------------------------------------------------------
+# Como o rótulo que o dicionário do INEP dá a um caderno vira TP_APLICACAO.
+# As regras são testadas em ordem contra o rótulo em minúsculas e sem acento;
+# vale a primeira que casar. Rótulo que não casa com nenhuma é "regular".
+[aplicacao]
+regras = [
+  ["reaplica|ppl|segunda oportunidade", "reaplicacao"],
+  ["digital",                           "digital"],
+  ["bam",                               "belem"],
+]
+padrao = "regular"
+
+# ---------------------------------------------------------------------------
+# Descrições usadas no dicionario.csv quando o dicionário do INEP não serve
+# (coluna preenchida pelo pacote, ou descrição que precisa de um aviso).
+[descricoes]
+NU_SEQUENCIAL = "Número sequencial da linha no arquivo RESULTADOS (2024 em diante). O INEP não fornece chave que ligue este número ao NU_INSCRICAO do arquivo de participantes."
+TP_ANO_CONCLUIU = "Ano de conclusão do ensino médio. Em 2012 e 2013 traz o próprio ano; nos demais anos é um código relativo ao ano da edição (ver categorias.csv)."

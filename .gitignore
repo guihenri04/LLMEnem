@@ -1,0 +1,12 @@
+# zips do INEP e arquivos intermediários
+data/
+
+# ambiente Python
+.venv/
+__pycache__/
+
+# tabelas grandes do pacote (refazer com enem_dados/scripts/)
+enem_dados/participantes/
+enem_dados/resultados/
+enem_dados/redacao_avaliadores/
+enem_dados/habitos_estudo/

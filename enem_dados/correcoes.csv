@@ -1,0 +1,87 @@
+tabela,ano,caderno,questao,item,coluna,valor_inep,valor_novo,linhas_afetadas,motivo
+itens,2021,975,18,84880,TX_GABARITO,D,X,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,975,18,84880,IN_ITEM_ABAN,0,1,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,975,18,84880,TX_MOTIVO_ABAN,,Anulado,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,975,18,84880,NU_PARAM_A,3.35883,,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,975,18,84880,NU_PARAM_B,1.44189,,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,975,18,84880,NU_PARAM_C,0.1432,,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,976,18,84880,TX_GABARITO,D,X,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,976,18,84880,IN_ITEM_ABAN,0,1,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,976,18,84880,TX_MOTIVO_ABAN,,Anulado,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,976,18,84880,NU_PARAM_A,3.35883,,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,976,18,84880,NU_PARAM_B,1.44189,,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,976,18,84880,NU_PARAM_C,0.1432,,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,1031,18,84880,TX_GABARITO,D,X,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,1031,18,84880,IN_ITEM_ABAN,0,1,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,1031,18,84880,TX_MOTIVO_ABAN,,Anulado,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,1031,18,84880,NU_PARAM_A,3.35883,,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,1031,18,84880,NU_PARAM_B,1.44189,,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,1031,18,84880,NU_PARAM_C,0.1432,,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,1032,18,84880,TX_GABARITO,D,X,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,1032,18,84880,IN_ITEM_ABAN,0,1,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,1032,18,84880,TX_MOTIVO_ABAN,,Anulado,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,1032,18,84880,NU_PARAM_A,3.35883,,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,1032,18,84880,NU_PARAM_B,1.44189,,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2021,1032,18,84880,NU_PARAM_C,0.1432,,1,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+itens,2017,409,15,39670,TX_GABARITO,D,X,1,"No caderno 409 (ledor), o arquivo de itens diz D e o de resultados diz E. Com 587 participantes não dá para afirmar a letra; a questão foi retirada deste caderno."
+itens,2017,409,15,39670,IN_ITEM_ABAN,0,1,1,"No caderno 409 (ledor), o arquivo de itens diz D e o de resultados diz E. Com 587 participantes não dá para afirmar a letra; a questão foi retirada deste caderno."
+itens,2017,409,15,39670,TX_MOTIVO_ABAN,,Retirada pelo pacote enem_dados: os arquivos do INEP divergem,1,"No caderno 409 (ledor), o arquivo de itens diz D e o de resultados diz E. Com 587 participantes não dá para afirmar a letra; a questão foi retirada deste caderno."
+itens,2017,409,15,39670,NU_PARAM_A,2.13914,,1,"No caderno 409 (ledor), o arquivo de itens diz D e o de resultados diz E. Com 587 participantes não dá para afirmar a letra; a questão foi retirada deste caderno."
+itens,2017,409,15,39670,NU_PARAM_B,0.93986,,1,"No caderno 409 (ledor), o arquivo de itens diz D e o de resultados diz E. Com 587 participantes não dá para afirmar a letra; a questão foi retirada deste caderno."
+itens,2017,409,15,39670,NU_PARAM_C,0.11246,,1,"No caderno 409 (ledor), o arquivo de itens diz D e o de resultados diz E. Com 587 participantes não dá para afirmar a letra; a questão foi retirada deste caderno."
+itens,2017,409,25,29586,TX_GABARITO,B,X,1,"No caderno 409 (ledor), o arquivo de itens diz B e o de resultados diz C. Com 587 participantes não dá para afirmar a letra; a questão foi retirada deste caderno."
+itens,2017,409,25,29586,IN_ITEM_ABAN,0,1,1,"No caderno 409 (ledor), o arquivo de itens diz B e o de resultados diz C. Com 587 participantes não dá para afirmar a letra; a questão foi retirada deste caderno."
+itens,2017,409,25,29586,TX_MOTIVO_ABAN,,Retirada pelo pacote enem_dados: os arquivos do INEP divergem,1,"No caderno 409 (ledor), o arquivo de itens diz B e o de resultados diz C. Com 587 participantes não dá para afirmar a letra; a questão foi retirada deste caderno."
+itens,2017,409,25,29586,NU_PARAM_A,3.0576,,1,"No caderno 409 (ledor), o arquivo de itens diz B e o de resultados diz C. Com 587 participantes não dá para afirmar a letra; a questão foi retirada deste caderno."
+itens,2017,409,25,29586,NU_PARAM_B,1.26179,,1,"No caderno 409 (ledor), o arquivo de itens diz B e o de resultados diz C. Com 587 participantes não dá para afirmar a letra; a questão foi retirada deste caderno."
+itens,2017,409,25,29586,NU_PARAM_C,0.08981,,1,"No caderno 409 (ledor), o arquivo de itens diz B e o de resultados diz C. Com 587 participantes não dá para afirmar a letra; a questão foi retirada deste caderno."
+itens,2009,72,63,58542,TX_GABARITO,B,A,1,Erro de digitação na linha do caderno 72: os outros três cadernos da mesma questão e o gabarito do arquivo de resultados dizem A.
+itens,2025,1549,15,158737,TX_GABARITO,B,D,1,"O arquivo de itens diz B; o gabarito do arquivo de resultados diz D, e mais de 90% dos participantes dos cadernos 1549, 1551 e 1552 marcaram D, com nota bem maior."
+itens,2025,1550,12,158737,TX_GABARITO,B,D,1,"O arquivo de itens diz B; o gabarito do arquivo de resultados diz D, e mais de 90% dos participantes dos cadernos 1549, 1551 e 1552 marcaram D, com nota bem maior."
+itens,2025,1551,9,158737,TX_GABARITO,B,D,1,"O arquivo de itens diz B; o gabarito do arquivo de resultados diz D, e mais de 90% dos participantes dos cadernos 1549, 1551 e 1552 marcaram D, com nota bem maior."
+itens,2025,1552,18,158737,TX_GABARITO,B,D,1,"O arquivo de itens diz B; o gabarito do arquivo de resultados diz D, e mais de 90% dos participantes dos cadernos 1549, 1551 e 1552 marcaram D, com nota bem maior."
+itens,2025,1553,18,158737,TX_GABARITO,B,D,1,"O arquivo de itens diz B; o gabarito do arquivo de resultados diz D, e mais de 90% dos participantes dos cadernos 1549, 1551 e 1552 marcaram D, com nota bem maior."
+itens,2025,1554,18,158737,TX_GABARITO,B,D,1,"O arquivo de itens diz B; o gabarito do arquivo de resultados diz D, e mais de 90% dos participantes dos cadernos 1549, 1551 e 1552 marcaram D, com nota bem maior."
+itens,2025,1555,18,158737,TX_GABARITO,B,D,1,"O arquivo de itens diz B; o gabarito do arquivo de resultados diz D, e mais de 90% dos participantes dos cadernos 1549, 1551 e 1552 marcaram D, com nota bem maior."
+itens,2025,1556,18,158737,TX_GABARITO,B,D,1,"O arquivo de itens diz B; o gabarito do arquivo de resultados diz D, e mais de 90% dos participantes dos cadernos 1549, 1551 e 1552 marcaram D, com nota bem maior."
+itens,2025,1558,18,158737,TX_GABARITO,B,D,1,"O arquivo de itens diz B; o gabarito do arquivo de resultados diz D, e mais de 90% dos participantes dos cadernos 1549, 1551 e 1552 marcaram D, com nota bem maior."
+itens,2025,1580,18,158737,TX_GABARITO,B,D,1,"O arquivo de itens diz B; o gabarito do arquivo de resultados diz D, e mais de 90% dos participantes dos cadernos 1549, 1551 e 1552 marcaram D, com nota bem maior."
+itens,2017,413,27,23844,TX_GABARITO,D,B,1,"O item só aparece no caderno 413 (videoprova em Libras). O arquivo de itens diz D e o de resultados diz B; entre cerca de 2.500 participantes, quem marcou B teve nota maior."
+itens,2023,1213,155,86783,CO_HABILIDADE,4,22,1,"O arquivo de itens traz habilidade 22 em seis cadernos e 4 nos três cadernos rosa. A questão pede o cálculo de um nível sonoro com logaritmo, o que corresponde à H22 da matriz (conhecimentos algébricos), não à H4 (razoabilidade de um resultado numérico)."
+itens,2023,1215,155,86783,CO_HABILIDADE,4,22,1,"O arquivo de itens traz habilidade 22 em seis cadernos e 4 nos três cadernos rosa. A questão pede o cálculo de um nível sonoro com logaritmo, o que corresponde à H22 da matriz (conhecimentos algébricos), não à H4 (razoabilidade de um resultado numérico)."
+itens,2023,1216,155,86783,CO_HABILIDADE,4,22,1,"O arquivo de itens traz habilidade 22 em seis cadernos e 4 nos três cadernos rosa. A questão pede o cálculo de um nível sonoro com logaritmo, o que corresponde à H22 da matriz (conhecimentos algébricos), não à H4 (razoabilidade de um resultado numérico)."
+provas,2013,187,,,CO_PROVA_ITENS,187,169,1,Os itens listados sob o código 187 (ledor) não correspondem à prova: há dois itens por questão e nenhum dos conjuntos bate com o gabarito. O gabarito do arquivo de resultados é idêntico ao do caderno regular 169.
+provas,2013,188,,,CO_PROVA_ITENS,188,173,1,Os itens listados sob o código 188 (ledor) não correspondem à prova: há dois itens por questão e nenhum dos conjuntos bate com o gabarito. O gabarito do arquivo de resultados é idêntico ao do caderno regular 173.
+provas,2013,189,,,CO_PROVA_ITENS,189,176,1,Os itens listados sob o código 189 (ledor) não correspondem à prova: há dois itens por questão e nenhum dos conjuntos bate com o gabarito. O gabarito do arquivo de resultados é idêntico ao do caderno regular 176.
+provas,2013,190,,,CO_PROVA_ITENS,190,180,1,Os itens listados sob o código 190 (ledor) não correspondem à prova: há dois itens por questão e nenhum dos conjuntos bate com o gabarito. O gabarito do arquivo de resultados é idêntico ao do caderno regular 180.
+resultados,2009,57,101,,TX_GABARITO_LC,*,X,632832,Questão anulada no arquivo de itens (Pedagógico); o gabarito do arquivo de resultados trazia '*'.
+resultados,2009,58,102,,TX_GABARITO_LC,*,X,614684,Questão anulada no arquivo de itens (Pedagógico); o gabarito do arquivo de resultados trazia '*'.
+resultados,2009,59,101,,TX_GABARITO_LC,*,X,605604,Questão anulada no arquivo de itens (Pedagógico); o gabarito do arquivo de resultados trazia '*'.
+resultados,2009,60,101,,TX_GABARITO_LC,*,X,582468,Questão anulada no arquivo de itens (Pedagógico); o gabarito do arquivo de resultados trazia '*'.
+resultados,2012,153,,,TX_GABARITO_CN,---------------------------------------------,AEDCABCCEBCDECBBDCBCEADCCEEDCEBEDABABDAEDECAC,233,Gabarito ausente no arquivo de resultados (só hifens); preenchido com o gabarito do arquivo de itens.
+resultados,2012,154,,,TX_GABARITO_CH,---------------------------------------------,ADCCDEECADBCBAAEBBEEBADBADCAECABAADCECBDBABAC,233,Gabarito ausente no arquivo de resultados (só hifens); preenchido com o gabarito do arquivo de itens.
+resultados,2012,155,,,TX_GABARITO_LC,---------------------------------------------,EADBAEAAEEACBCDAEDABBDBBEAACECCBEADEBCEBBBACCECDAC,425,Gabarito ausente no arquivo de resultados (só hifens); preenchido com o gabarito do arquivo de itens.
+resultados,2012,156,,,TX_GABARITO_MT,---------------------------------------------,CCCBCCDACCCDAEACBDACCADBCCBBCCBEDADBEACDCDBED,425,Gabarito ausente no arquivo de resultados (só hifens); preenchido com o gabarito do arquivo de itens.
+resultados,2017,409,15,39670,TX_GABARITO_LC,E,X,587,"No caderno 409 (ledor), o arquivo de itens diz D e o de resultados diz E. Com 587 participantes não dá para afirmar a letra; a questão foi retirada deste caderno."
+resultados,2017,409,25,29586,TX_GABARITO_LC,C,X,587,"No caderno 409 (ledor), o arquivo de itens diz B e o de resultados diz C. Com 587 participantes não dá para afirmar a letra; a questão foi retirada deste caderno."
+resultados,2021,969,34,84880,TX_GABARITO_LC,D,X,552,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+resultados,2021,970,18,84880,TX_GABARITO_LC,D,X,560,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+resultados,2021,971,9,84880,TX_GABARITO_LC,D,X,530,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+resultados,2021,972,21,84880,TX_GABARITO_LC,D,X,544,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+resultados,2021,1025,34,84880,TX_GABARITO_LC,D,X,18725,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+resultados,2021,1026,18,84880,TX_GABARITO_LC,D,X,19114,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+resultados,2021,1027,9,84880,TX_GABARITO_LC,D,X,18693,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+resultados,2021,1028,21,84880,TX_GABARITO_LC,D,X,18778,"Item anulado nos 12 cadernos de cor da reaplicação, mas listado como válido em 4 cadernos adaptados. Fica anulado em todos."
+resultados,2023,1211,164,14887,TX_GABARITO_MT,D,X,668204,Questão anulada no arquivo de itens (Exclusão pedagógica); o gabarito do arquivo de resultados trazia 'D'.
+resultados,2023,1212,177,14887,TX_GABARITO_MT,D,X,668909,Questão anulada no arquivo de itens (Exclusão pedagógica); o gabarito do arquivo de resultados trazia 'D'.
+resultados,2023,1213,138,14887,TX_GABARITO_MT,D,X,674819,Questão anulada no arquivo de itens (Exclusão pedagógica); o gabarito do arquivo de resultados trazia 'D'.
+resultados,2023,1214,169,14887,TX_GABARITO_MT,D,X,669321,Questão anulada no arquivo de itens (Exclusão pedagógica); o gabarito do arquivo de resultados trazia 'D'.
+resultados,2023,1215,138,14887,TX_GABARITO_MT,D,X,3319,Questão anulada no arquivo de itens (Exclusão pedagógica); o gabarito do arquivo de resultados trazia 'D'.
+resultados,2023,1216,138,14887,TX_GABARITO_MT,D,X,646,Questão anulada no arquivo de itens (Exclusão pedagógica); o gabarito do arquivo de resultados trazia 'D'.
+resultados,2023,1217,138,14887,TX_GABARITO_MT,D,X,120,Questão anulada no arquivo de itens (Exclusão pedagógica); o gabarito do arquivo de resultados trazia 'D'.
+resultados,2023,1218,138,14887,TX_GABARITO_MT,D,X,673,Questão anulada no arquivo de itens (Exclusão pedagógica); o gabarito do arquivo de resultados trazia 'D'.
+resultados,2023,1219,138,14887,TX_GABARITO_MT,D,X,1212,Questão anulada no arquivo de itens (Exclusão pedagógica); o gabarito do arquivo de resultados trazia 'D'.
+resultados,2025,1487,115,141774,TX_GABARITO_CN,C,X,3851,Questão anulada no arquivo de itens (Previamente exposto); o gabarito do arquivo de resultados trazia 'C'.
+resultados,2025,1488,115,141774,TX_GABARITO_CN,C,X,751,Questão anulada no arquivo de itens (Previamente exposto); o gabarito do arquivo de resultados trazia 'C'.
+resultados,2025,1490,115,141774,TX_GABARITO_CN,C,X,220,Questão anulada no arquivo de itens (Previamente exposto); o gabarito do arquivo de resultados trazia 'C'.
+resultados,2025,1498,115,141774,TX_GABARITO_CN,C,X,14412,Questão anulada no arquivo de itens (Previamente exposto); o gabarito do arquivo de resultados trazia 'C'.
