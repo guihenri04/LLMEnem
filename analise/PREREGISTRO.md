@@ -1,6 +1,6 @@
 # Pré-registro da rodada 2
 
-Escrito em 26/11/2026, às 04h20 UTC (01h20 de Brasília), antes de qualquer dado
+Escrito em 26/11/2026, às 04h12 UTC (01h12 de Brasília; commit dce97da no GitHub), antes de qualquer dado
 da rodada 2 ser coletado ou olhado. As análises da rodada 1 (3 seeds; PR #5)
 foram exploratórias; as hipóteses abaixo foram reformuladas a partir delas e
 serão testadas com os dados novos, sem mudar depois de vê-los. Mudanças
