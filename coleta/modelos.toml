@@ -1,0 +1,29 @@
+# Modelos da coleta. A data de corte é a declarada no card oficial de cada
+# modelo; ela define, em H3, quais provas são "anteriores" e "posteriores".
+# A prova do ENEM é aplicada em novembro de cada ano.
+#
+# revisao: commit do repositório no Hugging Face, para a coleta ser refeita
+# com exatamente os mesmos pesos.
+
+[llama3-8b]
+repo = "meta-llama/Meta-Llama-3-8B-Instruct"
+revisao = "8afb486c1db24fe5011ec46dfbe5b5dccdb575c2"
+corte = "2023-03"
+fonte_corte = "https://raw.githubusercontent.com/meta-llama/llama3/main/MODEL_CARD.md"
+max_model_len = 8192
+
+[gemma3-27b]
+repo = "google/gemma-3-27b-it"
+revisao = "005ad3404e59d6023443cb575daa05336842228a"
+corte = "2024-08"
+fonte_corte = "https://ai.google.dev/gemma/docs/core/model_card_3"
+max_model_len = 16384
+limite_mm = { image = 0 }
+
+[gemma4-31b]
+repo = "google/gemma-4-31B-it"
+revisao = "842da3794eaa0b77d5f08bae87a17459d91ff475"
+corte = "2025-01"
+fonte_corte = "https://ai.google.dev/gemma/docs/core/model_card_4"
+max_model_len = 16384
+limite_mm = { image = 0, audio = 0 }
