@@ -70,7 +70,7 @@ def h1() -> None:
 
 def h2() -> None:
     g = pd.read_csv(comum.SAIDA / "h2_grupos.csv")
-    g = g[g.grupo.str.startswith("IN_DEPENDE_FIGURA")]
+    g = g[g.grupo.str.startswith("IN_DEPENDE_FIGURA") & (g.modo == "raciocinio")]
     fig, ax = plt.subplots(figsize=(7, 3.6))
     modelos = [comum.NOMES[m] for m in ORDEM if comum.NOMES[m] in set(g.modelo)]
     for i, m in enumerate(modelos):

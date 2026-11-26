@@ -56,8 +56,15 @@ def dados() -> dict:
         h["comb_sin"] = float(c.sinalizados)
         h["comb_hum"] = None if pd.isna(c.humanos_sinalizados) else float(c.humanos_sinalizados)
 
-    h2 = pd.read_csv(S / "h2_resumo.csv").set_index("modelo")
-    gr = pd.read_csv(S / "h2_grupos.csv")
+    h2 = pd.read_csv(S / "h2_resumo.csv")
+    if "modo" not in h2.columns:
+        h2["modo"] = "raciocinio"
+    h2_img = h2[h2.modo == "raciocinio_imagem"].set_index("modelo")
+    h2 = h2[h2.modo == "raciocinio"].set_index("modelo")
+    gr_todos = pd.read_csv(S / "h2_grupos.csv")
+    if "modo" not in gr_todos.columns:
+        gr_todos["modo"] = "raciocinio"
+    gr = gr_todos[gr_todos.modo == "raciocinio"]
     H2 = []
     for m in ORDEM:
         n = nomes[m]
@@ -71,6 +78,31 @@ def dados() -> dict:
                    "difC": r.dif_C, "seeds": int(r.seeds), "p_inter": r.H2c_p_interacao,
                    "fig_modelo": r.delta_figura_descricao_modelo_pp, "fig_oficial": r.delta_figura_descricao_oficial_pp})
 
+    # modelos com visão: mesma prova com a figura em imagem, no lugar da descrição
+    VISAO = []
+    h1_todos = pd.read_csv(S / "h1_resumo.csv").set_index(["modelo", "modo"])
+    acc_fig = duckdb.sql(f"""SELECT r.MODELO, coalesce(r.MODO, 'raciocinio') MODO, avg(r.IN_ACERTO) acc
+        FROM read_parquet('{RAIZ}/coleta/saida/*/*/seed_*/*.parquet', union_by_name=true) r
+        JOIN read_parquet('{RAIZ}/questoes/questoes.parquet') q
+          ON q.NU_ANO = r.NU_ANO AND q.CO_ITEM = r.CO_ITEM AND coalesce(q.TP_LINGUA, -1) = coalesce(r.TP_LINGUA, -1)
+        WHERE q.QT_FIGURAS > 0 AND coalesce(r.MODO, 'raciocinio') IN ('raciocinio', 'raciocinio_imagem')
+        GROUP BY 1, 2""").df().set_index(["MODELO", "MODO"])
+    for m in ("gemma3-27b", "gemma4-31b"):
+        n = nomes[m]
+        if n not in h2_img.index:
+            continue
+        linha = {"id": m}
+        for modo, suf in (("raciocinio", "txt"), ("raciocinio_imagem", "img")):
+            h2m = h2_img.loc[n] if modo == "raciocinio_imagem" else h2.loc[n]
+            gm = gr_todos[(gr_todos.modelo == n) & (gr_todos.modo == modo) & gr_todos.grupo.str.startswith("IN_DEPENDE")].set_index("grupo")
+            h1m = h1_todos.loc[(n, modo)]
+            linha.update({f"acc_fig_{suf}": float(acc_fig.loc[(m, modo), "acc"]),
+                          f"fig_{suf}": gm.loc["IN_DEPENDE_FIGURA=1", "delta_com_pp"] / 100,
+                          f"fig_ic_{suf}": tup(gm.loc["IN_DEPENDE_FIGURA=1", "ic95"]),
+                          f"efeito_{suf}": float(h2m.H2a_diferenca_pp), f"p_{suf}": float(h2m.H2a_p_unilateral),
+                          f"h1_{suf}": float(h1m.percentil_medio_todas), f"h1_ic_{suf}": tup(h1m.ic95_percentil_todas)})
+        VISAO.append(linha)
+
     h3 = pd.read_csv(S / "h3_resumo.csv")
     H3 = [{"hip": r.hipotese, "medida": r.medida, "ef": r.efeito, "ic": tup(r.ic95), "p": r.p_unilateral,
            "q": int(r.questoes), "m": int(r.modelos)} for _, r in h3.iterrows()]
@@ -82,7 +114,7 @@ def dados() -> dict:
     cortes = {m: comum.CORTE_TREINO[m][0] + (comum.CORTE_TREINO[m][1] - 11) / 12 for m in ORDEM}
     val = pd.read_csv(RAIZ / "tri/validacao_escala.csv")
     boa = val[~val.suspeita]
-    return {"modelos": modelos, "H1": H1, "H2": H2, "H3": H3, "anos": anos,
+    return {"modelos": modelos, "H1": H1, "H2": H2, "H3": H3, "VISAO": VISAO, "anos": anos,
             "residuo": serie(pe), "queda": serie(pe2), "cortes": cortes,
             "validacao": {"n": int(len(boa)), "erro_max": float(boa.erro_medio.max())}}
 

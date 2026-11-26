@@ -114,6 +114,13 @@ ul.limites { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 
     <p class="nota small muted">O efeito de figura é parecido nas edições com descrição oficial do INEP (2022–2024) e nas com descrição escrita por modelo, então ele não vem da qualidade da descrição. Os dois modelos menores também acertam mais que os humanos em questões de texto curto.</p>
   </section>
 
+  <section id="sec-visao" hidden>
+    <h2>Com a figura em imagem</h2>
+    <p>O Gemma 3 e o Gemma 4 aceitam imagem. Para separar modalidade de construto, as 431 questões com figura foram rodadas de novo com a questão em imagem (tal como impressa) no lugar da descrição, nas mesmas 15 seeds. As demais questões não mudam.</p>
+    <div class="tabela"><table id="t-visao"></table></div>
+    <p class="nota small muted" id="visao-leitura"></p>
+  </section>
+
   <section>
     <h2>H3 · A nota está inflada por contaminação?</h2>
     <p>Se um modelo viu a prova no treino, ele deveria acertar mais do que seu θ prevê nas edições anteriores ao corte, e perder mais quando as alternativas são embaralhadas. As linhas pontilhadas marcam o corte de cada modelo.</p>
@@ -247,6 +254,16 @@ tabela("t-modelos", [["Modelo"], ["Corte de treino"], ["Seeds", "num"], ["Acerto
     D.H2.map(h => [chave(h.id), h.seeds, (h.dif_pp > 0 ? "+" : "−") + Math.abs(h.dif_pp).toFixed(1).replace(".", ",") + " p.p.", f2(h.logodds), fp(h.p),
       h.seeds >= 15 ? pct(h.difC) : "sem poder (3 seeds)", `${String(h.fig_modelo).replace(".", ",")} / ${String(h.fig_oficial).replace(".", ",")} p.p.`]));
 })();
+
+// ---------- modelos com visão
+if (D.VISAO && D.VISAO.length) {
+  document.getElementById("sec-visao").hidden = false;
+  const ic = a => `${f2(a[0])}–${f2(a[1])}`;
+  tabela("t-visao", [["Modelo"], ["Condição"], ["Acerto nas questões com figura", "num"], ["Δ nas questões com figura", "num"], ["Efeito da figura (H2a)", "num"], ["p", "num"], ["Percentil do lz* (H1)", "num"]],
+    D.VISAO.flatMap(v => [["txt", "descrição em texto"], ["img", "imagem"]].map(([s, rot]) => [chave(v.id), rot, pct(v["acc_fig_" + s]), pp(v["fig_" + s]),
+      (v["efeito_" + s] > 0 ? "+" : "−") + Math.abs(v["efeito_" + s]).toFixed(1).replace(".", ",") + " p.p.", fp(v["p_" + s]), `${f2(v["h1_" + s])} (${ic(v["h1_ic_" + s])})`])));
+  document.getElementById("visao-leitura").textContent = "Leitura: se o efeito negativo da figura some com a imagem, ele era de modalidade (o modelo não via a figura); se continua, a diferença está em como o modelo responde.";
+}
 
 // ---------- H3: linhas por edição com cortes
 function linhas(idc, serie, titulo, rotuloY) {

@@ -15,7 +15,9 @@ Conforme o pré-registro:
   (2022–2024) contra as com descrição escrita por modelo (2018–2021, 2025).
 - Grupos secundários (fórmula, tabela, tamanho do texto) com correção de Holm.
 
-Linguagens em inglês; sem as duas áreas-edição suspeitas. Grava
+Também o modo "raciocinio_imagem" (Gemma 3 e 4 vendo a figura em vez da
+descrição), para separar modalidade de construto. Linguagens em inglês; sem
+as duas áreas-edição suspeitas. Grava
 analise/saida/h2_questoes.csv, h2_resumo.csv e h2_grupos.csv.
 """
 
@@ -34,15 +36,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import comum  # noqa: E402
 from comum import JANELA_THETA, MIN_VIZINHOS, escala  # noqa: E402
 
-MODO = "raciocinio"
+MODOS = ("raciocinio", "raciocinio_imagem")   # imagem: Gemma 3 e 4 vendo a figura
 ANOS_LEDOR = {2022, 2023, 2024}
 
 
 def dif_por_questao() -> pd.DataFrame:
     llm = comum.respondentes_llm()
-    llm = llm[(llm.TP_LINGUA != 1) & (llm.MODO == MODO)]
+    llm = llm[(llm.TP_LINGUA != 1) & (llm.MODO.isin(MODOS))]
     resp = comum.respostas_llm()
-    resp = resp[resp.MODO == MODO]
+    resp = resp[resp.MODO.isin(MODOS)]
     linhas = []
     for (ano, area), _ in sorted(comum.cadernos_azuis().items()):
         if (ano, area) in escala.SUSPEITAS:
@@ -50,8 +52,8 @@ def dif_por_questao() -> pd.DataFrame:
         est, M, colunas = comum.matriz_estudantes(ano, area)
         th = est.THETA_EAP.values
         alvo = [j for j, (_, l) in enumerate(colunas) if l in (-1, 0)]
-        for modelo, g in llm[(llm.NU_ANO == ano) & (llm.SG_AREA == area)].groupby("MODELO"):
-            r = resp[(resp.MODELO == modelo) & (resp.NU_ANO == ano)]
+        for (modelo, modo), g in llm[(llm.NU_ANO == ano) & (llm.SG_AREA == area)].groupby(["MODELO", "MODO"]):
+            r = resp[(resp.MODELO == modelo) & (resp.MODO == modo) & (resp.NU_ANO == ano)]
             k = r.groupby(["CO_ITEM", "TP_LINGUA"]).U.agg(["sum", "count"])
             ps = []
             for s in g.itertuples():
@@ -65,7 +67,7 @@ def dif_por_questao() -> pd.DataFrame:
                 chave = colunas[j]
                 if chave not in k.index or np.isnan(p_h[j]):
                     continue
-                linhas.append({"MODELO": modelo, "NU_ANO": ano, "SG_AREA": area, "CO_ITEM": chave[0],
+                linhas.append({"MODELO": modelo, "MODO": modo, "NU_ANO": ano, "SG_AREA": area, "CO_ITEM": chave[0],
                                "TP_LINGUA": chave[1], "K": int(k.loc[chave, "sum"]), "N": int(k.loc[chave, "count"]),
                                "P_HUMANOS": float(p_h[j]), "SEEDS_COM_VIZINHOS": len(ps)})
         print(f"{ano} {area}: ok", flush=True)
@@ -75,7 +77,7 @@ def dif_por_questao() -> pd.DataFrame:
     p = d.P_HUMANOS.clip(1e-4, 1 - 1e-4)
     d["P_VALOR"] = [binomtest(int(k), int(n), float(pp)).pvalue for k, n, pp in zip(d.K, d.N, p)]
     d["P_FDR"] = np.nan
-    for m, idx in d.groupby("MODELO").groups.items():
+    for m, idx in d.groupby(["MODELO", "MODO"]).groups.items():
         d.loc[idx, "P_FDR"] = multipletests(d.loc[idx, "P_VALOR"], method="fdr_bh")[1]
     sig = d.P_FDR <= 0.05
     d["CATEGORIA"] = np.where(sig & (d.DELTA.abs() >= 0.10), "C",
@@ -84,7 +86,7 @@ def dif_por_questao() -> pd.DataFrame:
                           "TEM_TABELA", "TAMANHO", "CO_HABILIDADE", "TP_ORIGEM_TEXTO"]]
     d = d.merge(q, on=["NU_ANO", "CO_ITEM", "TP_LINGUA"], how="left")
     d["DESCRICAO_OFICIAL"] = d.NU_ANO.isin(ANOS_LEDOR).astype(int)
-    terco = d.groupby("MODELO").TAMANHO.transform(lambda s: pd.qcut(s, 3, labels=False))
+    terco = d.groupby(["MODELO", "MODO"]).TAMANHO.transform(lambda s: pd.qcut(s, 3, labels=False))
     d["TEXTO_LONGO"] = (terco == 2).astype(int)
     d["TEXTO_CURTO"] = (terco == 0).astype(int)
     return d
@@ -108,7 +110,7 @@ def main() -> None:
     d = dif_por_questao()
     d.to_csv(comum.SAIDA / "h2_questoes.csv", index=False)
     resumo, grupos = [], []
-    for modelo, g in d.groupby("MODELO"):
+    for (modelo, modo), g in d.groupby(["MODELO", "MODO"]):
         nome = comum.NOMES.get(modelo, modelo)
         f = glm(g, ["IN_DEPENDE_FIGURA"])
         b, se = f.params["IN_DEPENDE_FIGURA"], f.bse["IN_DEPENDE_FIGURA"]
@@ -116,7 +118,7 @@ def main() -> None:
         g2 = g.assign(FIG_X_OFICIAL=g.IN_DEPENDE_FIGURA * g.DESCRICAO_OFICIAL)
         fc = glm(g2, ["IN_DEPENDE_FIGURA", "DESCRICAO_OFICIAL", "FIG_X_OFICIAL"])
         resumo.append({
-            "modelo": nome, "questoes": len(g), "seeds": int(g.N.median()),
+            "modelo": nome, "modo": modo, "questoes": len(g), "seeds": int(g.N.median()),
             "dif_C": round((g.CATEGORIA == "C").mean(), 3), "dif_B": round((g.CATEGORIA == "B").mean(), 3),
             "dif_C_acerta_menos": round(((g.CATEGORIA == "C") & (g.DELTA < 0)).mean(), 3),
             "dif_C_acerta_mais": round(((g.CATEGORIA == "C") & (g.DELTA > 0)).mean(), 3),
@@ -135,7 +137,7 @@ def main() -> None:
         for v in sec:
             fs = glm(g, [v])
             ps.append(fs.pvalues[v])
-            linhas.append({"modelo": nome, "grupo": v, "log_odds": round(fs.params[v], 3), "ep": round(fs.bse[v], 3),
+            linhas.append({"modelo": nome, "modo": modo, "grupo": v, "log_odds": round(fs.params[v], 3), "ep": round(fs.bse[v], 3),
                            "delta_com_pp": round(100 * g[g[v] == 1].DELTA.mean(), 1),
                            "delta_sem_pp": round(100 * g[g[v] == 0].DELTA.mean(), 1)})
         holm = multipletests(ps, method="holm")[1]
@@ -143,7 +145,7 @@ def main() -> None:
             l["p_holm"] = round(float(ph), 4)
         grupos += linhas
         for nivel, h in g.groupby("IN_DEPENDE_FIGURA"):
-            grupos.append({"modelo": nome, "grupo": f"IN_DEPENDE_FIGURA={nivel}",
+            grupos.append({"modelo": nome, "modo": modo, "grupo": f"IN_DEPENDE_FIGURA={nivel}",
                            "delta_com_pp": round(100 * h.DELTA.mean(), 1), "ic95": ic_media(h.DELTA)})
     r = pd.DataFrame(resumo)
     r.to_csv(comum.SAIDA / "h2_resumo.csv", index=False)

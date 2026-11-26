@@ -33,3 +33,6 @@ de 26/11/2026 (horários em UTC; Brasília = UTC−3).
 | 10:45 | `RESULTADOS.md` reescrito para a rodada 2; a versão da rodada 1 fica no histórico do git (PR #5) | — |
 | 13:50 (26/11) | Llama 2 13B ampliado para 15 seeds no modo principal e 15 com alternativas embaralhadas, a pedido do Guilherme, para confirmar ou derrubar o sinal de H3 que só aparecia nele | acréscimo depois de ver os resultados: reportado como confirmação, separado da análise pré-registrada |
 | 13:50 | H3b passa a usar, em cada modelo, as seeds que existem nos dois modos (0–2 nos demais; 0–14 no Llama 2) | comparar a mesma quantidade de seeds com e sem embaralhamento |
+| 14:10 (26/11) | Condição "com imagem" para Gemma 3 e Gemma 4 (pedido do Guilherme): as 431 questões com figura mostradas como imagem recortada do caderno azul, com o texto sem as descrições; 15 seeds | separar modalidade de construto em H1 e H2; análise posterior ao pré-registro, reportada como exploratória |
+| 14:10 | No modo com imagem, as questões sem figura reaproveitam as respostas do modo texto das mesmas seeds (`coleta/combinar_imagem.py`) | o prompt delas seria idêntico; economiza 70% da GPU |
+| 14:10 | Recortes altos divididos em até 4 faixas com 10% de sobreposição (proporção ≤ 1,4) | o modelo redimensiona cada imagem para um quadrado; um recorte alto inteiro ficaria ilegível |
