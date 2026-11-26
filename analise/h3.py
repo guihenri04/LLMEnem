@@ -6,8 +6,8 @@ suspeitas; "anterior" = prova de novembro anterior ao corte de treino):
 - H3a: resíduo do 3PL (acerto − P, com um θ por modelo × seed × área para todas
   as edições), média das seeds do modo principal; regressão em "anterior", com
   efeito fixo de questão e de modelo × área; erros-padrão agrupados por questão.
-- H3b: queda de acerto ao embaralhar as alternativas (acerto nas seeds 0–2 do
-  modo normal − acerto nas 3 seeds embaralhadas), mesma regressão.
+- H3b: queda de acerto ao embaralhar as alternativas (acerto nas seeds com versão embaralhada — 0–2, ou 0–14 no Llama 2 — do
+  modo normal − acerto nas mesmas seeds embaralhadas), mesma regressão.
 - H3c: memorização nos modelos base (palavras iguais em sequência e ROUGE-L ao
   completar o enunciado), mesma regressão.
 - H3d: no OLMo 2, resíduo e queda ao embaralhar contra "o texto da questão está
@@ -125,7 +125,10 @@ def main() -> None:
 
     # ---------------- H3b
     resp = comum.respostas_llm()
-    resp = resp[(resp.TX_FIM != "prompt_longo") & (resp.TP_LINGUA != 1) & (resp.SEED <= 2)]
+    resp = resp[(resp.TX_FIM != "prompt_longo") & (resp.TP_LINGUA != 1)]
+    # mesmas seeds nos dois modos: 0–2 em geral; 0–14 no Llama 2 (confirmação)
+    emb = resp[resp.MODO == "raciocinio_embaralhado"].groupby("MODELO").SEED.unique().to_dict()
+    resp = resp[[s in emb.get(m, ()) for m, s in zip(resp.MODELO, resp.SEED)]]
     acc = resp[resp.MODO.isin(["raciocinio", "raciocinio_embaralhado"])].pivot_table(
         index=["MODELO", "NU_ANO", "SG_AREA", "CO_ITEM", "TP_LINGUA"], columns="MODO", values="U", aggfunc="mean").dropna()
     if "raciocinio_embaralhado" in acc.columns:

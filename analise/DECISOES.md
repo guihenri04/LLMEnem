@@ -31,3 +31,5 @@ de 26/11/2026 (horários em UTC; Brasília = UTC−3).
 | 10:40 | H3: o efeito fixo de questão passou a ser absorvido por subtração da média (FWL), com um modelo de referência fora das indicadoras de modelo × área | a versão com indicadoras de questão dava erro-padrão degenerado (colinearidade entre modelo × área e questão); o estimador pontual é o mesmo |
 | 10:40 | H3: acrescentada a robustez "tirando um modelo de cada vez" | o efeito com 5 modelos dependia de um só (Llama 2); isso precisa estar no relatório |
 | 10:45 | `RESULTADOS.md` reescrito para a rodada 2; a versão da rodada 1 fica no histórico do git (PR #5) | — |
+| 13:50 (26/11) | Llama 2 13B ampliado para 15 seeds no modo principal e 15 com alternativas embaralhadas, a pedido do Guilherme, para confirmar ou derrubar o sinal de H3 que só aparecia nele | acréscimo depois de ver os resultados: reportado como confirmação, separado da análise pré-registrada |
+| 13:50 | H3b passa a usar, em cada modelo, as seeds que existem nos dois modos (0–2 nos demais; 0–14 no Llama 2) | comparar a mesma quantidade de seeds com e sem embaralhamento |
