@@ -1,0 +1,4 @@
+modelo,questoes,sinalizadas,esperado_se_humano,sinalizadas_acerta_menos,sinalizadas_acerta_mais,std_p_dif_medio,ic95
+Gemma 3 27B,1324,0.079,0.014,0.069,0.011,0.015,"(-0.002, 0.031)"
+Gemma 4 31B,1014,0.026,0.009,0.026,0.0,0.014,"(0.003, 0.024)"
+Llama 3 8B,1324,0.103,0.015,0.056,0.048,0.028,"(0.011, 0.047)"

@@ -1,0 +1,4 @@
+medida,efeito_anterior_ao_corte,ic95,p_valor,observacoes,questoes
+resíduo do 3PL (θ comum a todas as edições),-0.0201,"(-0.0578, 0.0176)",0.2968,3972,1324
+STD P-DIF contra humanos de mesmo θ (H2),-0.0258,"(-0.0748, 0.0231)",0.3004,3662,1324
+"resíduo do 3PL, sem o Gemma 4",-0.0356,"(-0.1223, 0.051)",0.4201,2648,1324
