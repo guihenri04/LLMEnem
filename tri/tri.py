@@ -47,6 +47,17 @@ class Prova:
                      ("posicao", "lingua", "co_item", "gabarito", "a", "b", "c", "valido")))
 
 
+RECALIBRADOS = Path(__file__).resolve().parent / "parametros_recalibrados.csv"
+USAR_RECALIBRADOS = False   # True: usa tri/parametros_recalibrados.csv nas áreas-edição que ele cobre
+
+
+def _recalibrados() -> dict:
+    import csv
+    with open(RECALIBRADOS) as f:
+        return {(int(r["NU_ANO"]), r["CO_ITEM"]): (float(r["NU_PARAM_A"]), float(r["NU_PARAM_B"]), float(r["NU_PARAM_C"]))
+                for r in csv.DictReader(f) if r["NU_PARAM_A"]}
+
+
 def itens_da_prova(ano: int, co_prova: str, con=None) -> Prova:
     con = con or duckdb.connect()
     linhas = con.execute(f"""
@@ -59,6 +70,11 @@ def itens_da_prova(ano: int, co_prova: str, con=None) -> Prova:
     area = linhas[0][0]
     col = list(zip(*linhas))
     a, b, c = (np.array([np.nan if v is None else v for v in col[i]], float) for i in (5, 6, 7))
+    if USAR_RECALIBRADOS:
+        rec = _recalibrados()
+        for j, item in enumerate(col[3]):
+            if (ano, item) in rec:
+                a[j], b[j], c[j] = rec[(ano, item)]
     valido = ~np.isnan(a) & ~np.isnan(b) & (np.array(col[8]) == 0)
     return Prova(ano, co_prova, area, np.array(col[1]), np.array(col[2]), np.array(col[3]),
                  np.array(col[4]), a, b, np.nan_to_num(c), valido)
@@ -162,7 +178,14 @@ def map_theta(U: np.ndarray, prova: Prova, iteracoes: int = 50) -> np.ndarray:
 
 
 def lz_estrela(U: np.ndarray, prova: Prova) -> tuple[np.ndarray, np.ndarray]:
-    """lz* de Snijders (2001) com θ por MAP (prior normal: r0(θ) = −θ).
+    num, var, th = lz_estrela_partes(U, prova)
+    return num / np.sqrt(var), th
+
+
+def lz_estrela_partes(U: np.ndarray, prova: Prova) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Numerador e variância do lz* (para somar provas diferentes) e θ_MAP.
+
+    lz* de Snijders (2001) com θ por MAP (prior normal: r0(θ) = −θ).
 
     Devolve (lz*, θ_MAP). Sob o modelo, lz* é aproximadamente N(0,1); a
     calibração do ponto de corte é conferida por simulação em `simulacao.py`.
@@ -184,4 +207,4 @@ def lz_estrela(U: np.ndarray, prova: Prova) -> tuple[np.ndarray, np.ndarray]:
     wt = w - cn[:, None] * r
     num = num - cn * th                                # + c_n·r0(θ), com r0(θ) = −θ: = Σ(u−P)·w̃
     var = np.where(feito, wt ** 2 * P * Q, 0).sum(1)
-    return num / np.sqrt(var), th
+    return num, var, th

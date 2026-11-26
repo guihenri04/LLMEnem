@@ -27,3 +27,51 @@ corte = "2025-01"
 fonte_corte = "https://ai.google.dev/gemma/docs/core/model_card_4"
 max_model_len = 16384
 limite_mm = { image = 0, audio = 0 }
+
+# ---- rodada 2 -------------------------------------------------------------
+# OLMo 2: dados de treino públicos e indexados no infini-gram
+# (índice v4_olmo-2-0325-32b-instruct_llama), o que permite saber, questão a
+# questão, se o texto estava no treino.
+[olmo2-32b]
+repo = "allenai/OLMo-2-0325-32B-Instruct"
+revisao = "6be039a1d9a088cf7f1b835cf1f570d0eac956f8"
+corte = "2023-12"
+fonte_corte = "https://huggingface.co/allenai/OLMo-2-0325-32B (Date cutoff: Dec. 2023)"
+max_model_len = 4096
+max_tokens = 1536  # contexto de 4096 tokens
+
+# Llama 2: só entra se a licença for aprovada a tempo (corte de pré-treino set/2022)
+[llama2-13b]
+repo = "meta-llama/Llama-2-13b-chat-hf"
+revisao = "a2cb7a712bb6e5e736ca7f8cd98167f81a0b5bd8"
+corte = "2022-09"
+fonte_corte = "https://huggingface.co/meta-llama/Llama-2-13b-chat-hf (pretraining data cutoff September 2022)"
+max_model_len = 4096
+max_tokens = 1536  # contexto de 4096 tokens
+
+# modelos base, para o teste de memorização (completar o enunciado)
+[llama3-8b-base]
+repo = "meta-llama/Meta-Llama-3-8B"
+revisao = "8cde5ca8380496c9a6cc7ef3a8b46a0372a1d920"
+corte = "2023-03"
+max_model_len = 4096
+
+[gemma3-27b-base]
+repo = "google/gemma-3-27b-pt"
+revisao = "9fe3c4ebc93fbadb14913801536d022054ef11cc"
+corte = "2024-08"
+max_model_len = 4096
+limite_mm = { image = 0 }
+
+[gemma4-31b-base]
+repo = "google/gemma-4-31B"
+revisao = "5bbc2fb1c1b2c611d06e3d9f23c170ba21659d89"
+corte = "2025-01"
+max_model_len = 4096
+limite_mm = { image = 0, audio = 0 }
+
+[olmo2-32b-base]
+repo = "allenai/OLMo-2-0325-32B"
+revisao = "cc9d3cf9c7230b86ee6b84607b37db1c01e3f1ed"
+corte = "2023-12"
+max_model_len = 4096

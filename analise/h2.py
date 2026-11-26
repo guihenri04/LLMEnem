@@ -1,95 +1,102 @@
 """H2 — funcionamento diferencial: em que questões os modelos destoam dos humanos?
 
-Para cada modelo × seed × área-edição, toma-se os estudantes de mesmo θ
-(|Δθ| < 0,15) e calcula-se, em cada questão, a proporção de acerto deles
-(p_humano). A diferença padronizada (STD P-DIF, Dorans e Kulick) da questão é
-acerto_do_modelo − p_humano, na média das 3 seeds.
+Para cada modelo × área-edição e cada seed do modo principal ("raciocinio"),
+toma-se os estudantes de mesmo θ (|Δθ| < 0,15) e calcula-se a proporção de
+acerto deles em cada questão; p_humano é a média dessas proporções nas seeds.
+O modelo acerta k de n seeds. DIF da questão: Δ = k/n − p_humano (STD P-DIF).
 
-Com só 3 respostas por modelo, o DIF de uma questão isolada é ruidoso; por
-isso H2 é testada de duas formas:
+Conforme o pré-registro:
+- H2a: regressão logística binomial (k de n) com offset logit(p_humano) e
+  indicador "depende de figura", por modelo; erros-padrão robustos; unilateral
+  (figura < 0). Também a diferença de Δ médio entre os grupos, em p.p.
+- H2b: questões com DIF C (|Δ| ≥ 0,10 e significativo com FDR de 5%,
+  Benjamini–Hochberg, teste binomial exato por questão) e B (0,05 ≤ |Δ| < 0,10).
+- H2c: o efeito de figura nas edições com descrição oficial do INEP
+  (2022–2024) contra as com descrição escrita por modelo (2018–2021, 2025).
+- Grupos secundários (fórmula, tabela, tamanho do texto) com correção de Holm.
 
-1. **Questões com DIF forte**: a questão é sinalizada quando as 3 seeds dão um
-   resultado improvável para 3 estudantes de mesmo θ (teste binomial exato,
-   bilateral, α = 0,05, com p_humano). Compara-se a proporção sinalizada com a
-   esperada se o modelo se comportasse como um estudante de mesmo θ.
-2. **DIF por grupo de questões**: média do STD P-DIF por área, dependência de
-   figura, fórmula, tabela, tamanho do texto e edição, com IC 95% por
-   bootstrap de questões.
-
-Linguagens em inglês; sem as duas áreas-edição suspeitas.
-Grava analise/saida/h2_questoes.csv, h2_resumo.csv e h2_grupos.csv.
+Também o modo "raciocinio_imagem" (Gemma 3 e 4 vendo a figura em vez da
+descrição), para separar modalidade de construto. Linguagens em inglês; sem
+as duas áreas-edição suspeitas. Grava
+analise/saida/h2_questoes.csv, h2_resumo.csv e h2_grupos.csv.
 """
 
 from __future__ import annotations
 
 import sys
-from math import comb
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import statsmodels.api as sm
+from scipy.stats import binomtest
+from statsmodels.stats.multitest import multipletests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import comum  # noqa: E402
 from comum import JANELA_THETA, MIN_VIZINHOS, escala  # noqa: E402
 
-ALFA = 0.05
-
-
-def binom_pmf(k, n, p):
-    return comb(n, k) * p ** k * (1 - p) ** (n - k)
-
-
-def p_bilateral(k: int, n: int, p: float) -> float:
-    """Teste binomial exato bilateral (soma das probabilidades ≤ a observada)."""
-    pk = binom_pmf(k, n, p)
-    return min(1.0, sum(binom_pmf(i, n, p) for i in range(n + 1) if binom_pmf(i, n, p) <= pk * (1 + 1e-9)))
-
-
-def rejeicao_nula(n: int, p: float) -> float:
-    """Probabilidade de sinalizar sob a nula (o teste é discreto e conservador)."""
-    return sum(binom_pmf(k, n, p) for k in range(n + 1) if p_bilateral(k, n, p) <= ALFA)
+MODOS = ("raciocinio", "raciocinio_imagem")   # imagem: Gemma 3 e 4 vendo a figura
+ANOS_LEDOR = {2022, 2023, 2024}
 
 
 def dif_por_questao() -> pd.DataFrame:
     llm = comum.respondentes_llm()
-    llm = llm[(llm.TP_LINGUA != 1)]
+    llm = llm[(llm.TP_LINGUA != 1) & (llm.MODO.isin(MODOS))]
     resp = comum.respostas_llm()
+    resp = resp[resp.MODO.isin(MODOS)]
     linhas = []
     for (ano, area), _ in sorted(comum.cadernos_azuis().items()):
         if (ano, area) in escala.SUSPEITAS:
             continue
         est, M, colunas = comum.matriz_estudantes(ano, area)
-        alvo = [j for j, (_, l) in enumerate(colunas) if l in (-1, 0)]
         th = est.THETA_EAP.values
-        for modelo, g in llm[(llm.NU_ANO == ano) & (llm.SG_AREA == area)].groupby("MODELO"):
-            r = resp[(resp.MODELO == modelo) & (resp.NU_ANO == ano)]
-            u = r.pivot_table(index=["CO_ITEM", "TP_LINGUA"], columns="SEED", values="U")
-            p_h, n_h = [], []
+        alvo = [j for j, (_, l) in enumerate(colunas) if l in (-1, 0)]
+        for (modelo, modo), g in llm[(llm.NU_ANO == ano) & (llm.SG_AREA == area)].groupby(["MODELO", "MODO"]):
+            r = resp[(resp.MODELO == modelo) & (resp.MODO == modo) & (resp.NU_ANO == ano)]
+            k = r.groupby(["CO_ITEM", "TP_LINGUA"]).U.agg(["sum", "count"])
+            ps = []
             for s in g.itertuples():
                 viz = np.abs(th - s.THETA_EAP) < JANELA_THETA
-                p_h.append(np.nanmean(M[viz], 0) if viz.sum() >= MIN_VIZINHOS else np.full(M.shape[1], np.nan))
-                n_h.append(int(viz.sum()))
-            p_h = np.nanmean(np.array(p_h), 0) if any(n >= MIN_VIZINHOS for n in n_h) else np.full(M.shape[1], np.nan)
+                if viz.sum() >= MIN_VIZINHOS:
+                    ps.append(np.nanmean(M[viz], 0))
+            if not ps:
+                continue
+            p_h = np.nanmean(np.array(ps), 0)
             for j in alvo:
-                item, lng = colunas[j]
-                if (item, lng) not in u.index:
+                chave = colunas[j]
+                if chave not in k.index or np.isnan(p_h[j]):
                     continue
-                us = u.loc[(item, lng)].values
-                linhas.append({"MODELO": modelo, "NU_ANO": ano, "SG_AREA": area, "CO_ITEM": item,
-                               "TP_LINGUA": lng, "ACERTOS_SEEDS": int(np.nansum(us)), "N_SEEDS": int(np.sum(~np.isnan(us))),
-                               "P_HUMANOS": p_h[j], "N_VIZINHOS_MIN": min(n_h)})
+                linhas.append({"MODELO": modelo, "MODO": modo, "NU_ANO": ano, "SG_AREA": area, "CO_ITEM": chave[0],
+                               "TP_LINGUA": chave[1], "K": int(k.loc[chave, "sum"]), "N": int(k.loc[chave, "count"]),
+                               "P_HUMANOS": float(p_h[j]), "SEEDS_COM_VIZINHOS": len(ps)})
         print(f"{ano} {area}: ok", flush=True)
     d = pd.DataFrame(linhas)
-    d = d[d.P_HUMANOS.notna()].copy()
-    d["STD_P_DIF"] = d.ACERTOS_SEEDS / d.N_SEEDS - d.P_HUMANOS
-    d["P_VALOR"] = [p_bilateral(k, n, min(max(p, 1e-6), 1 - 1e-6)) for k, n, p in zip(d.ACERTOS_SEEDS, d.N_SEEDS, d.P_HUMANOS)]
-    d["SINALIZADA"] = (d.P_VALOR <= ALFA).astype(int)
-    d["ESPERADO_NULA"] = [rejeicao_nula(n, min(max(p, 1e-6), 1 - 1e-6)) for n, p in zip(d.N_SEEDS, d.P_HUMANOS)]
-    d["DIRECAO"] = np.where(d.STD_P_DIF > 0, "modelo acerta mais", "modelo acerta menos")
+    d["P_MODELO"] = d.K / d.N
+    d["DELTA"] = d.P_MODELO - d.P_HUMANOS
+    p = d.P_HUMANOS.clip(1e-4, 1 - 1e-4)
+    d["P_VALOR"] = [binomtest(int(k), int(n), float(pp)).pvalue for k, n, pp in zip(d.K, d.N, p)]
+    d["P_FDR"] = np.nan
+    for m, idx in d.groupby(["MODELO", "MODO"]).groups.items():
+        d.loc[idx, "P_FDR"] = multipletests(d.loc[idx, "P_VALOR"], method="fdr_bh")[1]
+    sig = d.P_FDR <= 0.05
+    d["CATEGORIA"] = np.where(sig & (d.DELTA.abs() >= 0.10), "C",
+                              np.where(sig & (d.DELTA.abs() >= 0.05), "B", "A"))
     q = comum.questoes()[["NU_ANO", "CO_ITEM", "TP_LINGUA", "IN_DEPENDE_FIGURA", "QT_FIGURAS", "TEM_FORMULA",
                           "TEM_TABELA", "TAMANHO", "CO_HABILIDADE", "TP_ORIGEM_TEXTO"]]
-    return d.merge(q, on=["NU_ANO", "CO_ITEM", "TP_LINGUA"], how="left")
+    d = d.merge(q, on=["NU_ANO", "CO_ITEM", "TP_LINGUA"], how="left")
+    d["DESCRICAO_OFICIAL"] = d.NU_ANO.isin(ANOS_LEDOR).astype(int)
+    terco = d.groupby(["MODELO", "MODO"]).TAMANHO.transform(lambda s: pd.qcut(s, 3, labels=False))
+    d["TEXTO_LONGO"] = (terco == 2).astype(int)
+    d["TEXTO_CURTO"] = (terco == 0).astype(int)
+    return d
+
+
+def glm(d: pd.DataFrame, termos: list[str]) -> sm.regression.linear_model.RegressionResultsWrapper:
+    X = sm.add_constant(d[termos].astype(float))
+    off = np.log(d.P_HUMANOS.clip(1e-3, 1 - 1e-3) / (1 - d.P_HUMANOS.clip(1e-3, 1 - 1e-3)))
+    y = np.column_stack([d.K, d.N - d.K])
+    return sm.GLM(y, X, family=sm.families.Binomial(), offset=off).fit(cov_type="HC0")
 
 
 def ic_media(v: pd.Series, n=2000, semente=3):
@@ -102,31 +109,52 @@ def ic_media(v: pd.Series, n=2000, semente=3):
 def main() -> None:
     d = dif_por_questao()
     d.to_csv(comum.SAIDA / "h2_questoes.csv", index=False)
-    resumo = []
-    for modelo, g in d.groupby("MODELO"):
-        resumo.append({"modelo": comum.NOMES[modelo], "questoes": len(g),
-                       "sinalizadas": round(g.SINALIZADA.mean(), 3),
-                       "esperado_se_humano": round(g.ESPERADO_NULA.mean(), 3),
-                       "sinalizadas_acerta_menos": round(((g.SINALIZADA == 1) & (g.STD_P_DIF < 0)).mean(), 3),
-                       "sinalizadas_acerta_mais": round(((g.SINALIZADA == 1) & (g.STD_P_DIF > 0)).mean(), 3),
-                       "std_p_dif_medio": round(g.STD_P_DIF.mean(), 3), "ic95": ic_media(g.STD_P_DIF)})
+    resumo, grupos = [], []
+    for (modelo, modo), g in d.groupby(["MODELO", "MODO"]):
+        nome = comum.NOMES.get(modelo, modelo)
+        f = glm(g, ["IN_DEPENDE_FIGURA"])
+        b, se = f.params["IN_DEPENDE_FIGURA"], f.bse["IN_DEPENDE_FIGURA"]
+        dif_pp = g[g.IN_DEPENDE_FIGURA == 1].DELTA.mean() - g[g.IN_DEPENDE_FIGURA == 0].DELTA.mean()
+        g2 = g.assign(FIG_X_OFICIAL=g.IN_DEPENDE_FIGURA * g.DESCRICAO_OFICIAL)
+        fc = glm(g2, ["IN_DEPENDE_FIGURA", "DESCRICAO_OFICIAL", "FIG_X_OFICIAL"])
+        resumo.append({
+            "modelo": nome, "modo": modo, "questoes": len(g), "seeds": int(g.N.median()),
+            "dif_C": round((g.CATEGORIA == "C").mean(), 3), "dif_B": round((g.CATEGORIA == "B").mean(), 3),
+            "dif_C_acerta_menos": round(((g.CATEGORIA == "C") & (g.DELTA < 0)).mean(), 3),
+            "dif_C_acerta_mais": round(((g.CATEGORIA == "C") & (g.DELTA > 0)).mean(), 3),
+            "H2a_log_odds_figura": round(b, 3), "H2a_ep": round(se, 3),
+            "H2a_p_unilateral": float(f.pvalues["IN_DEPENDE_FIGURA"] / 2 if b < 0 else 1 - f.pvalues["IN_DEPENDE_FIGURA"] / 2),
+            "H2a_diferenca_pp": round(100 * dif_pp, 1),
+            "H2c_figura_descricao_modelo": round(fc.params["IN_DEPENDE_FIGURA"], 3),
+            "H2c_interacao_oficial": round(fc.params["FIG_X_OFICIAL"], 3),
+            "H2c_p_interacao": round(float(fc.pvalues["FIG_X_OFICIAL"]), 4),
+            "delta_figura_descricao_modelo_pp": round(100 * g[(g.IN_DEPENDE_FIGURA == 1) & (g.DESCRICAO_OFICIAL == 0)].DELTA.mean(), 1),
+            "delta_figura_descricao_oficial_pp": round(100 * g[(g.IN_DEPENDE_FIGURA == 1) & (g.DESCRICAO_OFICIAL == 1)].DELTA.mean(), 1),
+        })
+        # grupos secundários: um modelo por indicador, Holm entre eles
+        sec = ["TEM_FORMULA", "TEM_TABELA", "TEXTO_LONGO", "TEXTO_CURTO"]
+        ps, linhas = [], []
+        for v in sec:
+            fs = glm(g, [v])
+            ps.append(fs.pvalues[v])
+            linhas.append({"modelo": nome, "modo": modo, "grupo": v, "log_odds": round(fs.params[v], 3), "ep": round(fs.bse[v], 3),
+                           "delta_com_pp": round(100 * g[g[v] == 1].DELTA.mean(), 1),
+                           "delta_sem_pp": round(100 * g[g[v] == 0].DELTA.mean(), 1)})
+        holm = multipletests(ps, method="holm")[1]
+        for l, ph in zip(linhas, holm):
+            l["p_holm"] = round(float(ph), 4)
+        grupos += linhas
+        for nivel, h in g.groupby("IN_DEPENDE_FIGURA"):
+            grupos.append({"modelo": nome, "modo": modo, "grupo": f"IN_DEPENDE_FIGURA={nivel}",
+                           "delta_com_pp": round(100 * h.DELTA.mean(), 1), "ic95": ic_media(h.DELTA)})
     r = pd.DataFrame(resumo)
     r.to_csv(comum.SAIDA / "h2_resumo.csv", index=False)
-    pd.set_option("display.width", 250)
-    print(r.to_string(index=False))
-
-    d["TERCO_TAMANHO"] = pd.qcut(d.TAMANHO, 3, labels=["curto", "médio", "longo"]).astype(str)
-    grupos = {"área": "SG_AREA", "depende de figura": "IN_DEPENDE_FIGURA", "tem fórmula": "TEM_FORMULA",
-              "tem tabela": "TEM_TABELA", "tamanho do texto": "TERCO_TAMANHO", "edição": "NU_ANO"}
-    linhas = []
-    for nome, col in grupos.items():
-        for (modelo, nivel), g in d.groupby(["MODELO", col]):
-            linhas.append({"grupo": nome, "nivel": nivel, "modelo": comum.NOMES[modelo], "questoes": len(g),
-                           "std_p_dif": round(g.STD_P_DIF.mean(), 3), "ic95": ic_media(g.STD_P_DIF),
-                           "sinalizadas": round(g.SINALIZADA.mean(), 3)})
-    gr = pd.DataFrame(linhas)
+    gr = pd.DataFrame(grupos)
     gr.to_csv(comum.SAIDA / "h2_grupos.csv", index=False)
-    print(gr[gr.grupo != "edição"].to_string(index=False))
+    pd.set_option("display.width", 300)
+    pd.set_option("display.max_columns", 40)
+    print(r.to_string(index=False))
+    print(gr.to_string(index=False))
 
 
 if __name__ == "__main__":

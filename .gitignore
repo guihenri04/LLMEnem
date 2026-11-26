@@ -16,3 +16,5 @@ questoes/imagens/
 
 # amostra de estudantes (90 MB; refazer com analise/pontuar.py --so estudantes)
 analise/saida/estudantes.parquet
+analise/saida/estudantes_combinados.parquet
+analise/saida/recalibrado/estudantes*.parquet

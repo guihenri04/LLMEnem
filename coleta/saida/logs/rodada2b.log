@@ -1,0 +1,9 @@
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Fetching 12 files:  50%|█████     | 6/12 [00:00<00:00, 48.88it/s]Fetching 12 files:  83%|████████▎ | 10/12 [00:20<00:00, 48.88it/s]Fetching 12 files:  92%|█████████▏| 11/12 [00:20<00:02,  2.19s/it]Fetching 12 files: 100%|██████████| 12/12 [00:22<00:00,  2.20s/it]Fetching 12 files: 100%|██████████| 12/12 [00:22<00:00,  1.87s/it]
+08:59:40 llama2 baixado
+09:53:11 llama2-13b raciocinio 0-2
+10:09:20   saída 0
+10:09:20 llama2-13b embaralhado 0-2
+10:24:56   saída 0
+10:24:56 llama2-13b direto 0-2
+10:28:00   saída 0
+10:28:00 TUDO_FIM

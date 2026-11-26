@@ -1,0 +1,34 @@
+04:11:34 llama3-8b raciocinio seeds 3-14
+04:26:13   saída 0
+04:26:13 llama3-8b embaralhado seeds 0-2
+04:30:40   saída 0
+04:30:40 llama3-8b direto seeds 0-2
+04:31:42   saída 0
+04:31:42 gemma3-27b raciocinio seeds 3-14
+05:26:00   saída 0
+05:26:00 gemma3-27b embaralhado seeds 0-2
+05:40:38   saída 0
+05:40:38 gemma3-27b direto seeds 0-2
+05:45:34   saída 0
+05:45:34 gemma4-31b raciocinio seeds 3-14
+08:14:02   saída 0
+08:14:02 gemma4-31b embaralhado seeds 0-2
+08:52:09   saída 0
+08:52:09 gemma4-31b direto seeds 0-2
+08:58:22   saída 0
+08:58:22 olmo2-32b raciocinio 0-2
+09:18:19   saída 0
+09:18:19 olmo2-32b embaralhado 0-2
+09:37:29   saída 0
+09:37:29 olmo2-32b direto 0-2
+09:43:19   saída 0
+09:43:19 memorização llama3-8b-base
+09:44:22   saída 0
+09:44:22 memorização gemma3-27b-base
+09:46:55   saída 0
+09:46:55 memorização gemma4-31b-base
+09:50:18   saída 0
+09:50:18 memorização olmo2-32b-base
+09:52:53   saída 0
+09:52:53 OBRIGATORIAS_FIM
+10:28:00 TUDO_FIM

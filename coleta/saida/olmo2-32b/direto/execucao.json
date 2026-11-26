@@ -1,0 +1,31 @@
+{
+ "modelo": "olmo2-32b",
+ "repo": "allenai/OLMo-2-0325-32B-Instruct",
+ "revisao": "6be039a1d9a088cf7f1b835cf1f570d0eac956f8",
+ "corte": "2023-12",
+ "fonte_corte": "https://huggingface.co/allenai/OLMo-2-0325-32B (Date cutoff: Dec. 2023)",
+ "max_model_len": 4096,
+ "max_tokens": 1536,
+ "modo": "direto",
+ "embaralhar": false,
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "anos": [
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "temperatura": 0.7,
+ "top_p": 0.95,
+ "versao_prompt": "v1",
+ "versao_vllm": "0.34.0",
+ "instrucao": "Responda à questão do ENEM a seguir. As figuras foram substituídas por descrições entre colchetes. Escreva apenas \"Resposta: \" seguido da letra da alternativa correta (A, B, C, D ou E), sem explicação."
+}

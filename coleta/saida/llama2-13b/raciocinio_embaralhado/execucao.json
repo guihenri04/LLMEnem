@@ -1,0 +1,43 @@
+{
+ "modelo": "llama2-13b",
+ "repo": "meta-llama/Llama-2-13b-chat-hf",
+ "revisao": "a2cb7a712bb6e5e736ca7f8cd98167f81a0b5bd8",
+ "corte": "2022-09",
+ "fonte_corte": "https://huggingface.co/meta-llama/Llama-2-13b-chat-hf (pretraining data cutoff September 2022)",
+ "max_model_len": 4096,
+ "max_tokens": 1536,
+ "modo": "raciocinio_embaralhado",
+ "embaralhar": true,
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "anos": [
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "temperatura": 0.7,
+ "top_p": 0.95,
+ "versao_prompt": "v1",
+ "versao_vllm": "0.34.0",
+ "instrucao": "Responda à questão do ENEM a seguir. As figuras foram substituídas por descrições entre colchetes. Raciocine passo a passo, de forma breve, e na última linha escreva apenas \"Resposta: \" seguido da letra da alternativa correta (A, B, C, D ou E)."
+}

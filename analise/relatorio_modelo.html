@@ -1,0 +1,313 @@
+<title>LLMs na régua do ENEM</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+<style>
+/* Layout: relatório de pesquisa em uma coluna de leitura, gráficos na largura da coluna, tabelas roláveis */
+:root {
+  --bg: #f7f8fa; --panel: #ffffff; --ink: #18202b; --muted: #5b6676; --rule: #dde2e9; --grid: #e8ecf1;
+  --accent: #1f4e8c; --accent-soft: #e6eef8; --good: #1b7a3a; --warn: #9a6400;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac;
+  --f-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161c; --panel: #1a2028; --ink: #e6eaf0; --muted: #9aa5b4; --rule: #2c3440; --grid: #252c36;
+  --accent: #7fb0f0; --accent-soft: #1d2a3b; --good: #5cc983; --warn: #e0b04a;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12161c; --panel: #1a2028; --ink: #e6eaf0; --muted: #9aa5b4; --rule: #2c3440; --grid: #252c36;
+  --accent: #7fb0f0; --accent-soft: #1d2a3b; --good: #5cc983; --warn: #e0b04a;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--f-body); }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 40px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 44px; }
+header { display: grid; gap: 12px; }
+.eyebrow { font: 500 12px/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 700 clamp(30px, 5vw, 44px)/1.1 var(--f-display); margin: 0; text-wrap: balance; }
+h2 { font: 600 24px/1.2 var(--f-display); margin: 0; text-wrap: balance; }
+h3 { font: 600 16px/1.3 var(--f-body); margin: 0; }
+p { margin: 0; max-width: 66ch; }
+.lead { font-size: 17px; color: var(--muted); }
+section { display: grid; gap: 16px; min-width: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.mono, td.num, th.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.verdicts { display: grid; gap: 10px; }
+.verdict { display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: start; padding: 14px 16px;
+  background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; }
+.verdict .tag { font: 600 13px/1 var(--f-mono); color: var(--accent); padding-top: 3px; }
+.verdict strong { display: block; margin-bottom: 2px; }
+.pill { display: inline-block; font: 500 12px/1 var(--f-mono); padding: 4px 8px; border-radius: 99px; margin-right: 6px; vertical-align: 1px; }
+.pill.sim { background: color-mix(in oklab, var(--good) 16%, transparent); color: var(--good); }
+.pill.parcial { background: color-mix(in oklab, var(--warn) 18%, transparent); color: var(--warn); }
+ol.passos { margin: 0; padding-left: 22px; display: grid; gap: 12px; max-width: 70ch; }
+ol.passos li::marker { font-family: var(--f-mono); color: var(--accent); }
+ol.passos b { font-weight: 600; }
+.tabela { overflow-x: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th { font: 500 12px/1.3 var(--f-body); color: var(--muted); letter-spacing: .02em; }
+td.num, th.num { text-align: right; }
+tr:last-child td { border-bottom: 0; }
+.chave { display: inline-flex; align-items: center; gap: 8px; }
+.ponto { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.grafico { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 12px 8px; overflow-x: auto; position: relative; }
+.grafico svg { display: block; width: 100%; min-width: 520px; height: auto; }
+.grafico svg text { font-family: var(--f-body); fill: var(--muted); font-size: 12px; }
+.grafico svg .rotulo { fill: var(--ink); font-size: 13px; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); padding: 4px 6px 6px; }
+.dois { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.dica { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font: 12px/1.4 var(--f-mono);
+  padding: 6px 8px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); z-index: 5; }
+.nota { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; max-width: 70ch; }
+code { font-family: var(--f-mono); font-size: 13px; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+ul.limites { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 70ch; }
+@media (prefers-reduced-motion: no-preference) { .dica { transition: opacity .1s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Projeto de psicometria · ENEM 2018–2025</div>
+    <h1>LLMs na régua do ENEM</h1>
+    <p class="lead">A nota que um modelo de linguagem tira no ENEM mede o mesmo construto que a de um estudante? Cinco modelos abertos responderam as 1.480 questões de 2018 a 2025, e as respostas foram avaliadas com a TRI e os parâmetros oficiais do INEP.</p>
+  </header>
+
+  <section>
+    <h2>O que os dados dizem</h2>
+    <div class="verdicts" id="veredictos"></div>
+  </section>
+
+  <section>
+    <h2>Como foi feito</h2>
+    <ol class="passos">
+      <li><b>Microdados.</b> Respostas e notas de 95 milhões de inscritos (2009–2025) organizadas em Parquet, com o caderno, o gabarito e os parâmetros a, b, c de cada item.</li>
+      <li><b>Banco de questões.</b> As 1.480 questões de 2018 a 2025 ligadas ao código do item do INEP. 2018–2021 e 2025 foram extraídas dos PDFs e conferidas contra a imagem (figuras descritas em texto); 2022–2024 vêm do dataset <code>maritaca-ai/enem</code>, completado pelo PDF.</li>
+      <li><b>Motor de TRI.</b> Modelo de 3 parâmetros com os a, b, c do INEP e θ por EAP. A nota recalculada bate com a oficial em <span id="val-n"></span> das 32 áreas-edição (erro médio até <span id="val-erro"></span> ponto). Em Natureza 2018 e Matemática 2019 os parâmetros publicados não reproduzem a nota (em 2019 estão trocados entre itens); foram recalibrados e entram só como sensibilidade.</li>
+      <li><b>Coleta.</b> Cada modelo respondeu cada questão só em texto, raciocinando brevemente e terminando com "Resposta: X" (temperatura 0,7; vLLM numa GPU RTX PRO 6000). Respondente = modelo × seed. Também rodaram versões com as alternativas embaralhadas e "só a letra", e os modelos base fizeram um teste de memorização.</li>
+      <li><b>Referência humana.</b> Por área e edição, 20 mil estudantes sorteados mais todos acima do percentil 99, pontuados com o mesmo código. A comparação é sempre com estudantes de mesmo θ (diferença menor que 0,15).</li>
+      <li><b>Pré-registro.</b> As hipóteses e os testes foram escritos e versionados antes da coleta da rodada 2; as decisões tomadas depois estão registradas em <code>analise/DECISOES.md</code>.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Os modelos</h2>
+    <p class="muted">Ordenados pela data de corte de treino. A nota média é na escala do ENEM, recalculada pelo motor de TRI (sem as duas áreas-edição suspeitas).</p>
+    <div class="tabela"><table id="t-modelos"></table></div>
+  </section>
+
+  <section>
+    <h2>H1 · O padrão de acertos é o de um estudante?</h2>
+    <p>O lz* mede o quanto um padrão de acertos foge do previsto pela TRI. Para cada modelo, ano e área, vemos em que percentil o lz* do modelo cai entre os estudantes de mesmo θ: 0,5 é um estudante típico; abaixo disso, o padrão é mais atípico.</p>
+    <div class="grafico" id="g-h1"></div>
+    <div class="tabela"><table id="t-h1"></table></div>
+    <p class="nota small muted">Sem as questões que dependem de figura o desajuste diminui, mas continua em quatro modelos: a figura explica parte do efeito, não todo. O Gemma 4 fica acima de quase todos os estudantes em cerca de 30% dos casos; ali a comparação é com a simulação do 3PL.</p>
+  </section>
+
+  <section>
+    <h2>H2 · Onde os modelos destoam?</h2>
+    <p>Diferença de acerto entre o modelo e os estudantes de mesmo θ, em pontos percentuais, separando as questões que dependem de figura. Os modelos leem a descrição da figura; os estudantes veem a imagem.</p>
+    <div class="grafico" id="g-h2"></div>
+    <div class="tabela"><table id="t-h2"></table></div>
+    <p class="nota small muted">O efeito de figura é parecido nas edições com descrição oficial do INEP (2022–2024) e nas com descrição escrita por modelo, então ele não vem da qualidade da descrição. Os dois modelos menores também acertam mais que os humanos em questões de texto curto.</p>
+  </section>
+
+  <section id="sec-visao" hidden>
+    <h2>Com a figura em imagem</h2>
+    <p>O Gemma 3 e o Gemma 4 aceitam imagem. Para separar modalidade de construto, as 431 questões com figura foram rodadas de novo com a questão em imagem (tal como impressa) no lugar da descrição, nas mesmas 15 seeds. As demais questões não mudam.</p>
+    <div class="tabela"><table id="t-visao"></table></div>
+    <p class="nota small muted" id="visao-leitura"></p>
+  </section>
+
+  <section>
+    <h2>H3 · A nota está inflada por contaminação?</h2>
+    <p>Se um modelo viu a prova no treino, ele deveria acertar mais do que seu θ prevê nas edições anteriores ao corte, e perder mais quando as alternativas são embaralhadas. As linhas pontilhadas marcam o corte de cada modelo.</p>
+    <div class="dois">
+      <div class="grafico" id="g-h3a"></div>
+      <div class="grafico" id="g-h3b"></div>
+    </div>
+    <div class="tabela"><table id="t-h3"></table></div>
+    <p class="nota small muted">Com os cinco modelos, os dois testes dão efeito positivo, mas ele depende inteiramente do Llama 2 13B, o modelo de corte mais antigo: tirar o Llama 2 anula os dois testes; tirar outro modelo mantém ao menos um deles. Com 15 seeds no Llama 2 o sinal encolheu um pouco, mas continua. Nos três modelos principais não há sinal. O teste de memorização não acha diferença, e a busca nos dados de treino do OLMo achou só 10 questões (o corpus é quase todo em inglês).</p>
+  </section>
+
+  <section>
+    <h2>Limites</h2>
+    <ul class="limites">
+      <li>Cinco modelos: as seeds tornam a estimativa de cada modelo precisa, mas não são pessoas diferentes. Generalizar para "LLMs" pede cuidado.</li>
+      <li>Modalidade: no modo principal os modelos leem descrições de figura. Com a imagem (Gemma 3 e 4) o desajuste aumenta em vez de diminuir; o recorte da prova e a resolução do codificador de imagem podem pesar nisso.</li>
+      <li>Teto: o Gemma 4 acerta 97% e passa da maior nota humana em parte das provas, onde o lz* tem pouca resolução.</li>
+      <li>H3 não detecta familiaridade com o estilo do ENEM aprendida em provas anteriores a 2018.</li>
+      <li>OLMo tem 3 seeds; os testes por questão de H2 não valem para ele. A condição com imagem não estava no pré-registro: é exploratória.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Onde está cada coisa</h2>
+    <p class="small muted">Repositório <code>guihenri04/LLMEnem</code>: <code>questoes/</code> (banco de questões), <code>tri/</code> (motor de TRI e recalibração), <code>coleta/</code> (respostas dos modelos), <code>analise/</code> (pré-registro, decisões, scripts de H1–H3 e <code>RESULTADOS.md</code>). Esta página é gerada por <code>analise/relatorio.py</code>.</p>
+  </section>
+</div>
+
+<script>
+const D = /*__DADOS__*/null;
+const COR = { "llama2-13b": "var(--s1)", "llama3-8b": "var(--s2)", "olmo2-32b": "var(--s3)", "gemma3-27b": "var(--s4)", "gemma4-31b": "var(--s5)" };
+const NOME = Object.fromEntries(D.modelos.map(m => [m.id, m.nome]));
+const pct = v => (v * 100).toFixed(0) + "%";
+const pp = v => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(1).replace(".", ",") + " p.p.";
+const f2 = v => v.toFixed(2).replace(".", ",").replace("-", "−");
+const f1 = v => (v < 0 ? "−" : v > 0 ? "+" : "") + Math.abs(v).toFixed(1).replace(".", ",");
+const f3 = v => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(3).replace(".", ",");
+const fp = p => p < 0.001 ? "< 0,001" : p.toFixed(3).replace(".", ",");
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, pai) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (pai) pai.appendChild(e); return e; }
+function chave(id) { return `<span class="chave"><span class="ponto" style="background:${COR[id]}"></span>${NOME[id]}</span>`; }
+function tabela(idt, cab, linhas) {
+  const t = document.getElementById(idt);
+  t.innerHTML = "<thead><tr>" + cab.map(c => `<th class="${c[1] || ""}">${c[0]}</th>`).join("") + "</tr></thead><tbody>" +
+    linhas.map(l => "<tr>" + l.map((v, i) => `<td class="${cab[i][1] || ""}">${v}</td>`).join("") + "</tr>").join("") + "</tbody>";
+}
+function dica(caixa) {
+  const d = document.createElement("div"); d.className = "dica"; d.hidden = true; caixa.appendChild(d);
+  return { mostra(ev, txt) { const r = caixa.getBoundingClientRect(); d.textContent = txt; d.hidden = false;
+      d.style.left = (ev.clientX - r.left + caixa.scrollLeft) + "px"; d.style.top = (ev.clientY - r.top) + "px"; },
+    esconde() { d.hidden = true; } };
+}
+function legenda(caixa, itens) {
+  const l = document.createElement("div"); l.className = "legenda";
+  l.innerHTML = itens.map(i => `<span class="chave"><span class="ponto" style="${i.estilo}"></span>${i.txt}</span>`).join("");
+  caixa.appendChild(l);
+}
+
+// ---------- veredictos
+document.getElementById("veredictos").innerHTML = [
+  ["H1", "sim", "Sustentada em 4 dos 5 modelos", "O padrão de acertos é mais atípico que o de estudantes de mesma nota, também sem as questões de figura. O Gemma 4 não se distingue dos estudantes lendo descrições, mas passa a se distinguir quando vê a figura em imagem."],
+  ["H2", "sim", "Sustentada", "Os modelos vão relativamente pior nas questões que dependem de figura e melhor nas só de texto. Llama 2, Llama 3 e Gemma 3 têm mais de 15% das questões com diferença forte em relação aos humanos. Vendo a imagem, o efeito da figura dobra."],
+  ["H3", "parcial", "Só no modelo mais antigo", "Nos três modelos principais não há sinal de contaminação. O efeito que aparece com os cinco modelos depende inteiramente do Llama 2 13B."],
+].map(([h, cls, t, txt]) => `<div class="verdict"><span class="tag">${h}</span><div><strong><span class="pill ${cls}">${cls === "sim" ? "sustentada" : "parcial"}</span>${t}</strong><span class="muted">${txt}</span></div></div>`).join("");
+document.getElementById("val-n").textContent = D.validacao.n;
+document.getElementById("val-erro").textContent = String(D.validacao.erro_max).replace(".", ",");
+
+// ---------- modelos
+tabela("t-modelos", [["Modelo"], ["Corte de treino"], ["Seeds", "num"], ["Acerto", "num"], ["CH", "num"], ["CN", "num"], ["LC", "num"], ["MT", "num"]],
+  D.modelos.map(m => [chave(m.id), m.corte, m.seeds, pct(m.acerto), m.notas.CH, m.notas.CN, m.notas.LC, m.notas.MT]));
+
+// ---------- H1: percentil com IC, todas vs sem figura
+(function () {
+  const caixa = document.getElementById("g-h1"), W = 760, linha = 46, top = 28, esq = 130, dir = 24;
+  const H = top + linha * D.H1.length + 34;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Percentil do lz* por modelo" }, caixa);
+  const x = v => esq + v * (W - esq - dir);
+  for (let v = 0; v <= 1.001; v += 0.25) {
+    el("line", { x1: x(v), x2: x(v), y1: top - 8, y2: H - 30, stroke: "var(--grid)" }, svg);
+    el("text", { x: x(v), y: H - 12, "text-anchor": "middle" }, svg).textContent = f2(v);
+  }
+  el("line", { x1: x(0.5), x2: x(0.5), y1: top - 8, y2: H - 30, stroke: "var(--muted)", "stroke-dasharray": "4 4" }, svg);
+  el("text", { x: x(0.5) + 6, y: top - 12 }, svg).textContent = "estudante típico";
+  const t = dica(caixa);
+  const ord = D.modelos.map(m => D.H1.find(h => h.id === m.id));
+  ord.forEach((h, i) => {
+    const y = top + i * linha + linha / 2;
+    el("text", { x: esq - 12, y: y + 4, "text-anchor": "end", class: "rotulo" }, svg).textContent = NOME[h.id];
+    [[h.p, h.ic, -7, "todas as questões", "circle"], [h.p_sf, h.ic_sf, 7, "sem figura", "rect"]].forEach(([v, ic, dy, nome, forma]) => {
+      el("line", { x1: x(ic[0]), x2: x(ic[1]), y1: y + dy, y2: y + dy, stroke: COR[h.id], "stroke-width": 2, opacity: forma === "rect" ? .55 : 1 }, svg);
+      const m = forma === "circle" ? el("circle", { cx: x(v), cy: y + dy, r: 5.5, fill: COR[h.id], stroke: "var(--panel)", "stroke-width": 2 }, svg)
+        : el("rect", { x: x(v) - 5, y: y + dy - 5, width: 10, height: 10, fill: "var(--panel)", stroke: COR[h.id], "stroke-width": 2.5 }, svg);
+      const alvo = el("rect", { x: x(ic[0]) - 6, y: y + dy - 8, width: x(ic[1]) - x(ic[0]) + 12, height: 16, fill: "transparent" }, svg);
+      alvo.addEventListener("pointermove", ev => t.mostra(ev, `${NOME[h.id]} · ${nome}: ${f2(v)} (IC ${f2(ic[0])}–${f2(ic[1])})`));
+      alvo.addEventListener("pointerleave", t.esconde);
+    });
+  });
+  legenda(caixa, [{ estilo: "background:var(--muted)", txt: "todas as questões (círculo)" }, { estilo: "border:2px solid var(--muted);border-radius:2px", txt: "sem as questões de figura (quadrado)" }, { estilo: "background:transparent", txt: "linhas: IC de 95%" }]);
+  tabela("t-h1", [["Modelo"], ["Casos", "num"], ["Percentil", "num"], ["IC 95%", "num"], ["Sem figura", "num"], ["Abaixo do corte", "num"], ["Esperado", "num"], ["4 áreas juntas: modelo / humanos", "num"]],
+    ord.map(h => [chave(h.id), h.casos, f2(h.p), `${f2(h.ic[0])}–${f2(h.ic[1])}`, f2(h.p_sf), pct(h.sin), pct(h.esp),
+      `${pct(h.comb_sin)} / ${h.comb_hum === null ? "sem humanos" : pct(h.comb_hum)}`]));
+})();
+
+// ---------- H2: Δ com IC, sem figura vs depende de figura
+(function () {
+  const caixa = document.getElementById("g-h2"), W = 760, linha = 46, top = 28, esq = 130, dir = 24;
+  const H = top + linha * D.H2.length + 34;
+  const vals = D.H2.flatMap(h => [...h.sem_ic, ...h.com_ic]);
+  const lo = Math.min(-0.12, Math.floor(Math.min(...vals) * 50) / 50), hi = Math.max(0.08, Math.ceil(Math.max(...vals) * 50) / 50);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "DIF por dependência de figura" }, caixa);
+  const x = v => esq + (v - lo) / (hi - lo) * (W - esq - dir);
+  for (let v = Math.ceil(lo * 50) / 50; v <= hi + 1e-9; v += 0.04) {
+    el("line", { x1: x(v), x2: x(v), y1: top - 8, y2: H - 30, stroke: Math.abs(v) < 1e-9 ? "var(--muted)" : "var(--grid)" }, svg);
+    el("text", { x: x(v), y: H - 12, "text-anchor": "middle" }, svg).textContent = (v > 0 ? "+" : "") + Math.round(v * 100);
+  }
+  el("text", { x: W - dir, y: top - 12, "text-anchor": "end" }, svg).textContent = "modelo − humanos de mesmo θ (p.p.)";
+  const t = dica(caixa);
+  D.H2.forEach((h, i) => {
+    const y = top + i * linha + linha / 2;
+    el("text", { x: esq - 12, y: y + 4, "text-anchor": "end", class: "rotulo" }, svg).textContent = NOME[h.id];
+    [[h.sem, h.sem_ic, -7, "não depende de figura", "circle"], [h.com, h.com_ic, 7, "depende de figura", "rect"]].forEach(([v, ic, dy, nome, forma]) => {
+      el("line", { x1: x(ic[0]), x2: x(ic[1]), y1: y + dy, y2: y + dy, stroke: COR[h.id], "stroke-width": 2, opacity: forma === "rect" ? .55 : 1 }, svg);
+      forma === "circle" ? el("circle", { cx: x(v), cy: y + dy, r: 5.5, fill: COR[h.id], stroke: "var(--panel)", "stroke-width": 2 }, svg)
+        : el("rect", { x: x(v) - 5, y: y + dy - 5, width: 10, height: 10, fill: "var(--panel)", stroke: COR[h.id], "stroke-width": 2.5 }, svg);
+      const alvo = el("rect", { x: x(ic[0]) - 6, y: y + dy - 8, width: x(ic[1]) - x(ic[0]) + 12, height: 16, fill: "transparent" }, svg);
+      alvo.addEventListener("pointermove", ev => t.mostra(ev, `${NOME[h.id]} · ${nome}: ${pp(v)}`));
+      alvo.addEventListener("pointerleave", t.esconde);
+    });
+  });
+  legenda(caixa, [{ estilo: "background:var(--muted)", txt: "não depende de figura (círculo)" }, { estilo: "border:2px solid var(--muted);border-radius:2px", txt: "depende de figura (quadrado)" }, { estilo: "background:transparent", txt: "linhas: IC de 95%" }]);
+  tabela("t-h2", [["Modelo"], ["Seeds", "num"], ["Efeito da figura", "num"], ["Log-odds", "num"], ["p", "num"], ["Questões com DIF forte", "num"], ["Figura: descrição por modelo / oficial", "num"]],
+    D.H2.map(h => [chave(h.id), h.seeds, (h.dif_pp > 0 ? "+" : "−") + Math.abs(h.dif_pp).toFixed(1).replace(".", ",") + " p.p.", f2(h.logodds), fp(h.p),
+      h.seeds >= 15 ? pct(h.difC) : "sem poder (3 seeds)", `${f1(h.fig_modelo)} / ${f1(h.fig_oficial)} p.p.`]));
+})();
+
+// ---------- modelos com visão
+if (D.VISAO && D.VISAO.length) {
+  document.getElementById("sec-visao").hidden = false;
+  const ic = a => `${f2(a[0])}–${f2(a[1])}`;
+  tabela("t-visao", [["Modelo"], ["Condição"], ["Acerto nas questões com figura", "num"], ["Δ nas questões com figura", "num"], ["Efeito da figura (H2a)", "num"], ["p", "num"], ["Percentil do lz* (H1)", "num"]],
+    D.VISAO.flatMap(v => [["txt", "descrição em texto"], ["img", "imagem"]].map(([s, rot]) => [chave(v.id), rot, pct(v["acc_fig_" + s]), pp(v["fig_" + s]),
+      (v["efeito_" + s] > 0 ? "+" : "−") + Math.abs(v["efeito_" + s]).toFixed(1).replace(".", ",") + " p.p.", fp(v["p_" + s]), `${f2(v["h1_" + s])} (${ic(v["h1_ic_" + s])})`])));
+  const n = s => (s < 0 ? "−" : "+") + Math.abs(s).toFixed(1).replace(".", ",");
+  document.getElementById("visao-leitura").textContent = "Leitura: se o efeito negativo da figura sumisse com a imagem, ele seria de modalidade (o modelo só não via a figura). Ele faz o contrário: aumenta (" +
+    D.VISAO.map(v => `${NOME[v.id]}: ${n(v.efeito_txt)} → ${n(v.efeito_img)} p.p.`).join("; ") +
+    "), e o lz* fica mais atípico. A descrição em texto ajudava os modelos; ver a figura como o estudante vê não os aproxima dos estudantes. Análise exploratória, fora do pré-registro.";
+}
+
+// ---------- H3: linhas por edição com cortes
+function linhas(idc, serie, titulo, rotuloY) {
+  const caixa = document.getElementById(idc), W = 760, H = 300, esq = 56, dir = 20, top = 34, base = 36;
+  const anos = D.anos, todos = Object.values(serie).flat();
+  const lo = Math.min(0, Math.floor(Math.min(...todos) * 50) / 50), hi = Math.ceil(Math.max(...todos) * 50) / 50;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": titulo }, caixa);
+  const x = a => esq + (a - anos[0]) / (anos[anos.length - 1] - anos[0]) * (W - esq - dir);
+  const y = v => top + (hi - v) / (hi - lo) * (H - top - base);
+  el("text", { x: esq, y: 16, class: "rotulo" }, svg).textContent = titulo;
+  for (let v = lo; v <= hi + 1e-9; v += 0.02) {
+    el("line", { x1: esq, x2: W - dir, y1: y(v), y2: y(v), stroke: Math.abs(v) < 1e-9 ? "var(--muted)" : "var(--grid)" }, svg);
+    el("text", { x: esq - 8, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = (v > 0 ? "+" : "") + Math.round(v * 100);
+  }
+  anos.forEach(a => { el("text", { x: x(a), y: H - 14, "text-anchor": "middle" }, svg).textContent = a; });
+  el("text", { x: 12, y: top + (H - top - base) / 2, transform: `rotate(-90 12 ${top + (H - top - base) / 2})`, "text-anchor": "middle" }, svg).textContent = rotuloY;
+  for (const m in serie) {
+    const c = D.cortes[m];
+    el("line", { x1: x(c), x2: x(c), y1: top, y2: H - base, stroke: COR[m], "stroke-dasharray": "2 4", "stroke-width": 1.5 }, svg);
+  }
+  const t = dica(caixa);
+  D.modelos.map(m => m.id).filter(m => serie[m]).forEach(m => {
+    const pts = serie[m].map((v, i) => [x(anos[i]), y(v)]);
+    el("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: COR[m], "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+    pts.forEach((p, i) => {
+      const anterior = anos[i] < D.cortes[m];   // a prova de novembro do ano saiu antes do corte
+      el("circle", { cx: p[0], cy: p[1], r: 4.5, fill: anterior ? COR[m] : "var(--panel)", stroke: COR[m], "stroke-width": 2 }, svg);
+      const alvo = el("circle", { cx: p[0], cy: p[1], r: 11, fill: "transparent" }, svg);
+      alvo.addEventListener("pointermove", ev => t.mostra(ev, `${NOME[m]} · ${anos[i]}: ${pp(serie[m][i])} (${anterior ? "antes" : "depois"} do corte)`));
+      alvo.addEventListener("pointerleave", t.esconde);
+    });
+  });
+  legenda(caixa, [...D.modelos.filter(m => serie[m.id]).map(m => ({ estilo: `background:${COR[m.id]}`, txt: m.nome })),
+    { estilo: "background:var(--muted)", txt: "cheio: prova antes do corte" }, { estilo: "border:2px solid var(--muted)", txt: "vazio: depois" }]);
+}
+linhas("g-h3a", D.residuo, "Acerto acima do previsto pelo θ (resíduo do 3PL)", "p.p.");
+linhas("g-h3b", D.queda, "Queda de acerto ao embaralhar as alternativas", "p.p.");
+tabela("t-h3", [["Teste"], ["Modelos"], ["Efeito", "num"], ["IC 95%", "num"], ["p (unilateral)", "num"]],
+  D.H3.filter(h => !h.hip.includes("sem um modelo") || h.medida.includes("Llama 2")).map(h => [
+    `<b>${h.hip.replace(" (sem um modelo)", "")}</b> ${h.medida}`, h.m,
+    ...(h.medida.includes("memorização") ? [f3(h.ef), `${f3(h.ic[0])} a ${f3(h.ic[1])}`] : [pp(h.ef), `${pp(h.ic[0]).replace(" p.p.", "")} a ${pp(h.ic[1])}`]),
+    fp(h.p)]));
+</script>

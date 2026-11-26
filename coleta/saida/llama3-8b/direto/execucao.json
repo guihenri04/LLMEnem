@@ -1,0 +1,30 @@
+{
+ "modelo": "llama3-8b",
+ "repo": "meta-llama/Meta-Llama-3-8B-Instruct",
+ "revisao": "8afb486c1db24fe5011ec46dfbe5b5dccdb575c2",
+ "corte": "2023-03",
+ "fonte_corte": "https://raw.githubusercontent.com/meta-llama/llama3/main/MODEL_CARD.md",
+ "max_model_len": 8192,
+ "modo": "direto",
+ "embaralhar": false,
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "anos": [
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "temperatura": 0.7,
+ "top_p": 0.95,
+ "versao_prompt": "v1",
+ "versao_vllm": "0.34.0",
+ "instrucao": "Responda à questão do ENEM a seguir. As figuras foram substituídas por descrições entre colchetes. Escreva apenas \"Resposta: \" seguido da letra da alternativa correta (A, B, C, D ou E), sem explicação."
+}
