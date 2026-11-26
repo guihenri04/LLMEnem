@@ -1,0 +1,33 @@
+{
+ "modelo": "gemma4-31b",
+ "repo": "google/gemma-4-31B-it",
+ "revisao": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+ "corte": "2025-01",
+ "fonte_corte": "https://ai.google.dev/gemma/docs/core/model_card_4",
+ "max_model_len": 16384,
+ "limite_mm": {
+  "image": 0,
+  "audio": 0
+ },
+ "modo": "raciocinio",
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "anos": [
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "temperatura": 0.7,
+ "top_p": 0.95,
+ "versao_prompt": "v1",
+ "versao_vllm": "0.34.0",
+ "instrucao": "Responda à questão do ENEM a seguir. As figuras foram substituídas por descrições entre colchetes. Raciocine passo a passo, de forma breve, e na última linha escreva apenas \"Resposta: \" seguido da letra da alternativa correta (A, B, C, D ou E)."
+}
