@@ -15,3 +15,8 @@ de 26/11/2026 (horários em UTC; Brasília = UTC−3).
 | 04:10 | Teste de memorização com os modelos base (Llama 3 8B, Gemma 3 27B pt, Gemma 4 31B, OLMo 2 32B), geração determinística de 64 tokens a partir da primeira metade do enunciado (até 250 palavras), sem as descrições de figura; só questões com ≥ 60 palavras | modelos instruct não continuam texto cru de forma confiável |
 | 04:12 | Recalibração dos parâmetros de Natureza 2018 e Matemática 2019 e busca no infini-gram feitas por subagentes (Sonnet, raciocínio alto), conferidas antes de usar | trabalho paralelo, como pedido |
 | 04:12 | Pré-registro escrito antes de coletar a rodada 2 (`PREREGISTRO.md`) | — |
+| 05:20 | Não abrir uma segunda instância para paralelizar a GPU | criar recursos novos na conta sem o Guilherme ver é um passo grande; com uma instância a parte obrigatória termina perto de 09:00 UTC |
+| 05:20 | Regra das 20 seeds: as 5 seeds extras rodam se a coleta obrigatória (15 seeds, embaralhado, só a letra, OLMo, memorização) terminar até 09:00 UTC | interpretação de "tudo pronto até as 6:00"; as análises dependem dos dados e não podem estar prontas antes deles |
+| 05:20 | Rodei H1–H3 nos dados parciais para depurar os scripts | nenhuma hipótese, medida ou limiar foi mudado depois disso; o pré-registro continua valendo como escrito |
+| 05:20 | Amostra das 4 áreas (H1c): 2024 e 2025 sem NU_INSCRICAO nos microdados; corrigido o filtro que descartava essas linhas | bug encontrado na verificação |
+| 05:20 | H1a: vizinhança por θ_EAP de cada área; em H1c, por θ médio das 4 áreas | o lz* combinado soma provas de traços diferentes |

@@ -1,10 +1,4 @@
-versao,modelo,casos,sinalizados,ic95_sinalizados,esperado_simulacao,casos_com_humanos,sinalizados_nesses_casos,esperado_humanos,p_valor_vs_humanos,lz_modelo_menos_humanos,ic95_diferenca_lz,acima_do_maximo_humano
-principal,Gemma 3 27B,90,0.178,"[0.078, 0.3]",0.044,88,0.182,0.089,0.0048,-0.85,"[-1.33, -0.46]",0
-principal,Gemma 4 31B,90,0.056,"[0.0, 0.144]",0.029,62,0.081,0.04,0.09135,-0.23,"[-0.59, 0.08]",6
-principal,Llama 3 8B,90,0.367,"[0.233, 0.5]",0.049,90,0.367,0.068,0.0,-1.18,"[-1.56, -0.78]",0
-com áreas-edição suspeitas,Gemma 3 27B,96,0.198,"[0.083, 0.333]",0.044,94,0.202,0.121,0.0084,-0.87,"[-1.35, -0.47]",0
-com áreas-edição suspeitas,Gemma 4 31B,96,0.094,"[0.021, 0.198]",0.03,66,0.136,0.079,0.03175,-0.28,"[-0.63, 0.02]",6
-com áreas-edição suspeitas,Llama 3 8B,96,0.365,"[0.24, 0.49]",0.05,96,0.365,0.076,0.0,-1.18,"[-1.54, -0.79]",0
-Linguagens em espanhol,Gemma 3 27B,90,0.178,"[0.078, 0.3]",0.043,88,0.182,0.089,0.0047,-0.85,"[-1.32, -0.45]",0
-Linguagens em espanhol,Gemma 4 31B,90,0.056,"[0.0, 0.144]",0.027,66,0.076,0.036,0.08135,-0.23,"[-0.58, 0.06]",6
-Linguagens em espanhol,Llama 3 8B,90,0.367,"[0.233, 0.489]",0.05,90,0.367,0.068,0.0,-1.18,"[-1.57, -0.78]",0
+modelo,modo,casos,seeds,percentil_medio_todas,ic95_percentil_todas,sinalizados_todas,ic95_sinalizados_todas,esperado_referencia_todas,casos_com_humanos_todas,percentil_medio_sem_figura,ic95_percentil_sem_figura,sinalizados_sem_figura,ic95_sinalizados_sem_figura,esperado_referencia_sem_figura,casos_com_humanos_sem_figura
+Gemma 3 27B,raciocinio,90,3,0.304,"(0.231, 0.388)",0.178,"(0.078, 0.3)",0.087,88,0.368,"(0.289, 0.451)",0.156,"(0.067, 0.256)",0.075,90
+Gemma 4 31B,raciocinio,90,3,0.475,"(0.376, 0.568)",0.056,"(0.0, 0.144)",0.036,62,0.606,"(0.486, 0.715)",0.033,"(0.0, 0.1)",0.019,74
+Llama 3 8B,raciocinio,90,3,0.231,"(0.162, 0.316)",0.367,"(0.233, 0.5)",0.068,90,0.277,"(0.199, 0.368)",0.278,"(0.167, 0.4)",0.071,90

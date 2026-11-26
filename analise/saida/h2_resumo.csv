@@ -1,4 +1,4 @@
-modelo,questoes,sinalizadas,esperado_se_humano,sinalizadas_acerta_menos,sinalizadas_acerta_mais,std_p_dif_medio,ic95
-Gemma 3 27B,1324,0.079,0.014,0.069,0.011,0.015,"(-0.002, 0.031)"
-Gemma 4 31B,1014,0.026,0.009,0.026,0.0,0.014,"(0.003, 0.024)"
-Llama 3 8B,1324,0.103,0.015,0.056,0.048,0.028,"(0.011, 0.047)"
+modelo,questoes,seeds,dif_C,dif_B,dif_C_acerta_menos,dif_C_acerta_mais,H2a_log_odds_figura,H2a_ep,H2a_p_unilateral,H2a_diferenca_pp,H2c_figura_descricao_modelo,H2c_interacao_oficial,H2c_p_interacao,delta_figura_descricao_modelo_pp,delta_figura_descricao_oficial_pp
+Gemma 3 27B,1324,13,0.21,0.001,0.12,0.09,-0.822,0.17,7.02704324931111e-07,-8.5,-0.771,-0.126,0.715,-4.3,-5.0
+Gemma 4 31B,1014,3,0.002,0.0,0.002,0.0,-1.157,0.353,0.0005154016495946856,-3.9,-1.168,0.051,0.9456,-1.5,-1.5
+Llama 3 8B,1324,15,0.363,0.0,0.154,0.208,-0.508,0.118,7.973047557653251e-06,-8.3,-0.437,-0.208,0.3912,-3.1,-2.7

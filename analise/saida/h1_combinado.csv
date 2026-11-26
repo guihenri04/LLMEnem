@@ -1,0 +1,4 @@
+MODELO,MODO,casos,lz_medio,sinalizados,percentil_medio,casos_com_humanos,humanos_sinalizados
+gemma3-27b,raciocinio,24,-2.255,0.667,0.17,11,0.151
+gemma4-31b,raciocinio,24,-0.656,0.125,,0,
+llama3-8b,raciocinio,24,-2.272,0.75,0.078,24,0.062

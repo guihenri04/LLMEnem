@@ -162,7 +162,14 @@ def map_theta(U: np.ndarray, prova: Prova, iteracoes: int = 50) -> np.ndarray:
 
 
 def lz_estrela(U: np.ndarray, prova: Prova) -> tuple[np.ndarray, np.ndarray]:
-    """lz* de Snijders (2001) com θ por MAP (prior normal: r0(θ) = −θ).
+    num, var, th = lz_estrela_partes(U, prova)
+    return num / np.sqrt(var), th
+
+
+def lz_estrela_partes(U: np.ndarray, prova: Prova) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Numerador e variância do lz* (para somar provas diferentes) e θ_MAP.
+
+    lz* de Snijders (2001) com θ por MAP (prior normal: r0(θ) = −θ).
 
     Devolve (lz*, θ_MAP). Sob o modelo, lz* é aproximadamente N(0,1); a
     calibração do ponto de corte é conferida por simulação em `simulacao.py`.
@@ -184,4 +191,4 @@ def lz_estrela(U: np.ndarray, prova: Prova) -> tuple[np.ndarray, np.ndarray]:
     wt = w - cn[:, None] * r
     num = num - cn * th                                # + c_n·r0(θ), com r0(θ) = −θ: = Σ(u−P)·w̃
     var = np.where(feito, wt ** 2 * P * Q, 0).sum(1)
-    return num / np.sqrt(var), th
+    return num, var, th

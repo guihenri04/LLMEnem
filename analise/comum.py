@@ -21,8 +21,10 @@ CORTE_LZ = -1.645
 JANELA_THETA = 0.15          # estudantes "de mesmo θ": |θ_estudante − θ_modelo| < 0,15
 MIN_VIZINHOS = 50
 # data de corte declarada (ano, mês); a prova do ENEM é em novembro
-CORTE_TREINO = {"llama3-8b": (2023, 3), "gemma3-27b": (2024, 8), "gemma4-31b": (2025, 1)}
-NOMES = {"llama3-8b": "Llama 3 8B", "gemma3-27b": "Gemma 3 27B", "gemma4-31b": "Gemma 4 31B"}
+CORTE_TREINO = {"llama3-8b": (2023, 3), "gemma3-27b": (2024, 8), "gemma4-31b": (2025, 1),
+                "olmo2-32b": (2023, 12), "llama2-13b": (2022, 9)}
+NOMES = {"llama3-8b": "Llama 3 8B", "gemma3-27b": "Gemma 3 27B", "gemma4-31b": "Gemma 4 31B",
+         "olmo2-32b": "OLMo 2 32B", "llama2-13b": "Llama 2 13B"}
 
 
 def anterior_ao_corte(modelo: str, ano: int) -> bool:
@@ -43,9 +45,10 @@ def estudantes(colunas: tuple[str, ...] | None = None) -> pd.DataFrame:
 @lru_cache
 def respostas_llm() -> pd.DataFrame:
     """Acerto por item: modelo, seed, ano, item, língua (−1 se não é de língua estrangeira)."""
-    d = duckdb.sql(f"""SELECT MODELO, SEED, NU_ANO, SG_AREA, CO_ITEM, coalesce(TP_LINGUA, -1)::INT AS TP_LINGUA,
-            coalesce(TX_LETRA = TX_GABARITO, false)::INT AS U
-        FROM read_parquet('{RAIZ / 'coleta/saida'}/*/raciocinio/seed_*/*.parquet')""").df()
+    d = duckdb.sql(f"""SELECT MODELO, coalesce(MODO, 'raciocinio') AS MODO, SEED, NU_ANO, SG_AREA, CO_ITEM,
+            coalesce(TP_LINGUA, -1)::INT AS TP_LINGUA, coalesce(TX_LETRA = TX_GABARITO, false)::INT AS U,
+            TX_FIM
+        FROM read_parquet('{RAIZ / 'coleta/saida'}/*/*/seed_*/*.parquet', union_by_name = true)""").df()
     return d
 
 
