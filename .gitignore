@@ -13,3 +13,6 @@ enem_dados/habitos_estudo/
 
 # imagens das questões (refazer com questoes/scripts/02_extrair.py)
 questoes/imagens/
+
+# amostra de estudantes (90 MB; refazer com analise/pontuar.py --so estudantes)
+analise/saida/estudantes.parquet
