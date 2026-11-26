@@ -10,3 +10,6 @@ enem_dados/participantes/
 enem_dados/resultados/
 enem_dados/redacao_avaliadores/
 enem_dados/habitos_estudo/
+
+# imagens das questões (refazer com questoes/scripts/02_extrair.py)
+questoes/imagens/
