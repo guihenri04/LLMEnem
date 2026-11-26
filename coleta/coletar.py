@@ -44,6 +44,10 @@ MAX_TOKENS = {"raciocinio": 4096, "direto": 16}
 
 # letra maiúscula só: "Resposta: a alternativa C" não pode virar A
 RESPOSTA = re.compile(r"(?i:resposta)\s*[:：]?[\s*_`(\[]*([A-E])\b")
+# quando o modelo não usa o formato pedido: "a resposta (correta) é: C)" ou a última
+# linha começando por "C)"
+RESPOSTA_LIVRE = re.compile(r"(?i:resposta(?:\s+correta)?\s+é)\s*:?[\s*_`(\[]*([A-E])\)")
+LINHA_ALTERNATIVA = re.compile(r"^[\s*_`(\[]*([A-E])\)")
 LETRA_SOLTA = re.compile(r"^\W*([A-E])\W*$")
 
 
@@ -57,12 +61,19 @@ def montar_prompt(q: dict, modo: str) -> str:
     return "\n".join(partes)
 
 
-def extrair_letra(texto: str) -> str | None:
+def extrair_letra(texto: str) -> tuple[str | None, str | None]:
+    """Devolve a letra e a regra que a encontrou ("formato", "livre", "ultima_linha", "so_letra")."""
     achados = RESPOSTA.findall(texto)
     if achados:
-        return achados[-1].upper()
+        return achados[-1], "formato"
+    achados = RESPOSTA_LIVRE.findall(texto)
+    if achados:
+        return achados[-1], "livre"
+    linhas = [l for l in texto.strip().splitlines() if l.strip()]
+    if linhas and (m := LINHA_ALTERNATIVA.match(linhas[-1])):
+        return m.group(1), "ultima_linha"
     m = LETRA_SOLTA.match(texto.strip())
-    return m.group(1).upper() if m else None
+    return (m.group(1), "so_letra") if m else (None, None)
 
 
 def semente(modelo: str, seed: int, ano: int, item: str, lingua) -> int:
@@ -134,13 +145,13 @@ def main() -> None:
             linhas = []
             for q, conv, s in zip(lote, conversas, saidas):
                 o = s.outputs[0]
-                letra = extrair_letra(o.text)
+                letra, regra = extrair_letra(o.text)
                 anulada = bool(q["IN_ITEM_ABAN"])
                 linhas.append({
                     "MODELO": args.modelo, "REVISAO": cfg["revisao"], "MODO": args.modo,
                     "SEED": seed, "NU_ANO": q["NU_ANO"], "CO_ITEM": q["CO_ITEM"],
                     "SG_AREA": q["SG_AREA"], "TP_LINGUA": q["TP_LINGUA"],
-                    "TX_RESPOSTA_BRUTA": o.text, "TX_LETRA": letra,
+                    "TX_RESPOSTA_BRUTA": o.text, "TX_LETRA": letra, "TX_REGRA_LETRA": regra,
                     "TX_GABARITO": q["TX_GABARITO"],
                     "IN_ACERTO": None if anulada or letra is None else int(letra == q["TX_GABARITO"]),
                     "QT_TOKENS_ENTRADA": len(s.prompt_token_ids), "QT_TOKENS_SAIDA": len(o.token_ids),
