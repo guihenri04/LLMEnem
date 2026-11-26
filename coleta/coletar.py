@@ -21,6 +21,7 @@ import tomllib
 from pathlib import Path
 
 import duckdb
+import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 
@@ -52,14 +53,50 @@ LINHA_ALTERNATIVA = re.compile(r"^[\s*_`(\[]*([A-E])\)")
 LETRA_SOLTA = re.compile(r"^\W*([A-E])\W*$")
 
 
-def montar_prompt(q: dict, modo: str) -> str:
-    partes = [INSTRUCAO[modo], ""]
+DESCRICAO = re.compile(r"\[Descri[çc][ãa]o[^\]]*\]")
+INSTRUCAO_IMAGEM = (
+    "Responda à questão do ENEM a seguir. A questão é mostrada como imagem, tal como impressa "
+    "na prova (em uma ou mais partes, na ordem), e também em texto; no texto, as figuras aparecem "
+    "como [figura na imagem]. Raciocine passo a passo, de forma breve, e na última linha escreva "
+    "apenas \"Resposta: \" seguido da letra da alternativa correta (A, B, C, D ou E)."
+)
+
+
+def montar_prompt(q: dict, modo: str, imagem: bool = False) -> str:
+    sem_desc = (lambda t: DESCRICAO.sub("[figura na imagem]", t)) if imagem else (lambda t: t)
+    partes = [INSTRUCAO_IMAGEM if imagem else INSTRUCAO[modo], ""]
     if q["TX_TEXTO_APOIO"]:
-        partes += [q["TX_TEXTO_APOIO"], ""]
-    partes.append(q["TX_ENUNCIADO"])
+        partes += [sem_desc(q["TX_TEXTO_APOIO"]), ""]
+    partes.append(sem_desc(q["TX_ENUNCIADO"]))
     partes.append("")
-    partes += [f"{k}) {q['TX_ALTERNATIVA_' + k]}" for k in "ABCDE"]
+    partes += [f"{k}) {sem_desc(q['TX_ALTERNATIVA_' + k])}" for k in "ABCDE"]
     return "\n".join(partes)
+
+
+def imagem_da_questao(q: dict, pasta: Path) -> Path:
+    """PNG da questão recortada do caderno azul (questoes/imagens, gerado por 02_extrair.py)."""
+    suf = {0: "_ing", 1: "_esp"}.get(q["TP_LINGUA"], "")
+    return pasta / str(q["NU_ANO"]) / f"{q['NU_ANO']}_{int(q['CO_POSICAO']):03d}{suf}.png"
+
+
+def partes_da_imagem(arq: Path, max_razao: float = 1.4, max_partes: int = 4) -> list[str]:
+    """Imagem em data URIs; recortes altos são divididos em faixas (com 10% de sobreposição),
+    porque o modelo redimensiona cada imagem para um quadrado e o texto ficaria ilegível."""
+    import base64
+    import io
+    from PIL import Image
+    im = Image.open(arq).convert("RGB")
+    w, h = im.size
+    n = min(max_partes, max(1, int(np.ceil(h / (w * max_razao)))))
+    alt = int(np.ceil(h / n))
+    sobra = int(alt * 0.1)
+    uris = []
+    for i in range(n):
+        y0, y1 = max(0, i * alt - sobra), min(h, (i + 1) * alt + sobra)
+        buf = io.BytesIO()
+        im.crop((0, y0, w, y1)).save(buf, format="PNG")
+        uris.append("data:image/png;base64," + base64.b64encode(buf.getvalue()).decode())
+    return uris
 
 
 def extrair_letra(texto: str) -> tuple[str | None, str | None]:
@@ -115,6 +152,9 @@ def main() -> None:
     ap.add_argument("--top-p", type=float, default=0.95)
     ap.add_argument("--limite", type=int, default=None, help="só as N primeiras questões (teste)")
     ap.add_argument("--parte", type=int, default=3000, help="respostas por lote (todas as seeds juntas)")
+    ap.add_argument("--imagem", action="store_true",
+                    help="modelos com visão: questões com figura mostradas como imagem, sem a descrição")
+    ap.add_argument("--imagens", type=Path, default=RAIZ / "questoes" / "imagens")
     ap.add_argument("--embaralhar", action="store_true",
                     help="embaralha a ordem das alternativas (teste de memorização da letra)")
     ap.add_argument("--questoes", type=Path, default=RAIZ / "questoes" / "questoes.parquet")
@@ -129,6 +169,11 @@ def main() -> None:
         WHERE NU_ANO IN ({anos})
         ORDER BY NU_ANO, CO_POSICAO, TP_LINGUA""").df()
     questoes = questoes.astype(object).where(questoes.notna(), None).to_dict("records")
+    if args.imagem:
+        # só as questões com figura: nas demais o prompt seria igual ao do modo texto
+        questoes = [q for q in questoes if (q["QT_FIGURAS"] or 0) > 0]
+        for q in questoes:
+            q["TP_LINGUA"] = None if q["TP_LINGUA"] is None else int(q["TP_LINGUA"])
     if args.limite:
         questoes = questoes[: args.limite]
 
@@ -137,12 +182,17 @@ def main() -> None:
 
     extras = {}
     if "limite_mm" in cfg:   # modelos multimodais: sem imagem, não reserva memória para ela
-        extras["limit_mm_per_prompt"] = cfg["limite_mm"]
+        extras["limit_mm_per_prompt"] = dict(cfg["limite_mm"])
+    if args.imagem:
+        if "limite_mm" not in cfg:
+            raise SystemExit(f"{args.modelo} não aceita imagem")
+        extras["limit_mm_per_prompt"]["image"] = 4
     llm = LLM(model=cfg["repo"], revision=cfg["revisao"], dtype="bfloat16",
               max_model_len=cfg["max_model_len"], gpu_memory_utilization=args.gpu_mem,
               seed=0, **extras)
 
-    pasta_modo = args.saida / args.modelo / (args.modo + ("_embaralhado" if args.embaralhar else ""))
+    pasta_modo = args.saida / args.modelo / (args.modo + ("_embaralhado" if args.embaralhar else "")
+                                             + ("_imagem" if args.imagem else ""))
     tarefas, n_parte, feitas_total = [], {}, 0
     for seed in args.seeds:
         pasta = pasta_modo / f"seed_{seed}"
@@ -161,7 +211,12 @@ def main() -> None:
             ordem = embaralhamento(args.modelo, seed, q) if args.embaralhar else "ABCDE"
             ordens.append(ordem)
             mostradas.append({**q, **{f"TX_ALTERNATIVA_{k}": q[f"TX_ALTERNATIVA_{o}"] for k, o in zip("ABCDE", ordem)}})
-        conversas = [[{"role": "user", "content": montar_prompt(q, args.modo)}] for q in mostradas]
+        if args.imagem:
+            conversas = [[{"role": "user", "content": [
+                *({"type": "image_url", "image_url": {"url": u}} for u in partes_da_imagem(imagem_da_questao(q, args.imagens))),
+                {"type": "text", "text": montar_prompt(q, args.modo, imagem=True)}]}] for q in mostradas]
+        else:
+            conversas = [[{"role": "user", "content": montar_prompt(q, args.modo)}] for q in mostradas]
         limite = [min(MAX_TOKENS[args.modo], cfg.get("max_tokens", 10 ** 6))] * len(lote)
         if "max_tokens" in cfg:
             # contexto curto (4096): a resposta cabe no que sobra; prompt longo demais fica sem resposta
@@ -171,7 +226,7 @@ def main() -> None:
                 limite[k] = min(limite[k], cfg["max_model_len"] - n - 1)
         validos = [k for k in range(len(lote)) if limite[k] >= 16]
         params = [SamplingParams(temperature=args.temperatura, top_p=args.top_p, max_tokens=limite[k],
-                                 seed=semente(args.modelo + ("|emb" if args.embaralhar else ""), lote[k][0],
+                                 seed=semente(args.modelo + ("|emb" if args.embaralhar else "") + ("|img" if args.imagem else ""), lote[k][0],
                                               lote[k][1]["NU_ANO"], lote[k][1]["CO_ITEM"], lote[k][1]["TP_LINGUA"]))
                   for k in validos]
         t0 = time.time()
