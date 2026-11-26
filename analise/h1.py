@@ -48,11 +48,13 @@ def percentil(x: float, ref: np.ndarray) -> float:
     return float(((ref < x).sum() + 0.5 * (ref == x).sum()) / len(ref))
 
 
-def casos() -> pd.DataFrame:
+def casos(llm: pd.DataFrame | None = None, est: pd.DataFrame | None = None) -> pd.DataFrame:
     rng = np.random.default_rng(11)
-    llm = comum.respondentes_llm()
-    llm = llm[(llm.TP_LINGUA != 1) & (llm.IN_SUSPEITA == 0)]
-    est = comum.estudantes(("NU_ANO", "SG_AREA", "THETA_EAP", "LZ_ESTRELA", "THETA_EAP_SF", "LZ_ESTRELA_SF"))
+    if llm is None:
+        llm = comum.respondentes_llm()
+        llm = llm[(llm.TP_LINGUA != 1) & (llm.IN_SUSPEITA == 0)]
+    if est is None:
+        est = comum.estudantes(("NU_ANO", "SG_AREA", "THETA_EAP", "LZ_ESTRELA", "THETA_EAP_SF", "LZ_ESTRELA_SF"))
     grupos = {k: g for k, g in est.groupby(["NU_ANO", "SG_AREA"])}
     cache_sim: dict = {}
     linhas = []
@@ -140,6 +142,22 @@ def main() -> None:
     por_area = principal.pivot_table(index="MODELO", columns="SG_AREA", values=["PERCENTIL", "SINALIZADO"], aggfunc="mean")
     por_area.round(3).to_csv(comum.SAIDA / "h1_por_area.csv")
     print(por_area.round(2).to_string())
+    # sensibilidade: as duas áreas-edição suspeitas com os parâmetros recalibrados (tri/recalibrar.py)
+    rec = comum.SAIDA / "recalibrado"
+    if (rec / "llms.parquet").exists() and (rec / "estudantes.parquet").exists():
+        cols = ["NU_ANO", "SG_AREA", "THETA_EAP", "LZ_ESTRELA", "THETA_EAP_SF", "LZ_ESTRELA_SF"]
+        l2 = pd.read_parquet(rec / "llms.parquet")
+        susp = list(zip(l2.NU_ANO, l2.SG_AREA))
+        alvo = {(2018, "CN"), (2019, "MT")}
+        l2 = l2[np.array([k in alvo for k in susp]) & (l2.TP_LINGUA != 1).values]
+        e2 = pd.read_parquet(rec / "estudantes.parquet", columns=cols)
+        e2 = e2[np.array([k in alvo for k in zip(e2.NU_ANO, e2.SG_AREA)])]
+        c2 = casos(l2, e2)
+        juntos = pd.concat([c, c2])
+        r2 = resumo(juntos)
+        r2.to_csv(comum.SAIDA / "h1_resumo_com_recalibradas.csv", index=False)
+        print("com as áreas-edição recalibradas:")
+        print(r2[r2.modo == "raciocinio"].to_string(index=False))
     if (comum.SAIDA / "estudantes_combinados.parquet").exists():
         rc = combinado()
         rc.to_csv(comum.SAIDA / "h1_combinado.csv", index=False)

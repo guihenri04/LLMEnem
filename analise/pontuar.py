@@ -198,8 +198,14 @@ def main() -> None:
     ap.add_argument("--resultados", type=Path, default=RAIZ / "enem_dados" / "resultados")
     ap.add_argument("--respostas", type=Path, default=RAIZ / "coleta" / "saida")
     ap.add_argument("--so", choices=["estudantes", "llms", "combinados"], default=None)
+    ap.add_argument("--recalibrado", action="store_true",
+                    help="sensibilidade: parâmetros recalibrados de 2018 CN e 2019 MT; grava em saida/recalibrado/")
     args = ap.parse_args()
     saida = AQUI / "saida"
+    if args.recalibrado:
+        tri.USAR_RECALIBRADOS = True
+        saida = saida / "recalibrado"
+        escala.SUSPEITAS.clear()
     saida.mkdir(exist_ok=True)
     con = duckdb.connect()
     cadernos = cadernos_azuis(con, args.anos)

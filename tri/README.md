@@ -52,3 +52,47 @@ de linguagem com nota muito alta tende a ser sinalizado menos, não mais.
 
 O lz simples com θ por EAP fica mal calibrado (de 0% a 6%, conforme θ) e não
 deve ser usado para H1.
+
+## Parâmetros recalibrados (2018 CN e 2019 MT)
+
+`recalibrar.py` reconstrói os a, b, c das duas áreas-edição em que os parâmetros
+publicados não reproduzem a nota oficial. Para cada item (CO_ITEM, comum aos
+quatro cadernos regulares de cor), escolhe a, b, c que minimizam
+Σ(θ_EAP − θ_INEP)², com θ_INEP = (nota − centro)/escala, em 20 mil estudantes.
+O alvo é o próprio EAP do INEP, então o encolhimento já está no critério
+(a = exp(α), c = 0,5·sigmoid(γ); gradiente analítico; L-BFGS-B). Parte dos
+parâmetros publicados e da melhor permutação deles. Numa etapa híbrida, os
+itens cuja curva coincide com a de um conjunto publicado passam a usar
+exatamente os valores publicados, e só os demais são reestimados. Saídas:
+`parametros_recalibrados.csv` e `validacao_recalibracao.json`
+(`python -I tri/recalibrar.py`, cerca de 25 min). Uso nas análises:
+`tri.USAR_RECALIBRADOS = True` ou `analise/pontuar.py --recalibrado`.
+
+Reprodução da nota em 12 mil estudantes de teste, separados do treino:
+
+| Área-edição | Parâmetros | r | Erro médio | p99 | Máx. |
+|---|---|---|---|---|---|
+| 2019 MT | publicados | 0,9494 | 29,88 | 102,7 | 167,9 |
+| 2019 MT | recalibrados (híbrido) | 1,0000 | 0,028 | 0,090 | 3,18 |
+| 2018 CN | publicados | 0,9815 | 11,55 | 37,5 | 58,3 |
+| 2018 CN | recalibrados (ajuste livre) | 1,0000 | 0,025 | 0,051 | 0,27 |
+
+Conferência independente, com outra amostra de 5 mil estudantes por caderno:
+erro médio de 0,025 a 0,029 ponto em dois cadernos de cada área-edição.
+
+**O que mudou.** Em 2019 MT, 41 dos 44 itens têm a curva exata de um conjunto
+publicado, mas 28 deles receberam o conjunto de outro item: os parâmetros
+publicados estão atribuídos a itens errados. Os 3 itens restantes têm curva
+quase plana em θ de −2 a 2. Em 2018 CN, 41 dos 45 itens têm a curva publicada;
+4 itens (111414, 111564, 111612, 111637) não coincidem com nenhum conjunto
+publicado, e dois deles são mal determinados (a ≈ 5–6, b ≈ 4).
+
+**Checagem do método** em 2019 CN, cujos parâmetros reproduzem a nota: com 10
+itens permutados, o método recupera os 44 conjuntos exatos; com permutação e
+ruído, ou sem partir dos publicados, reproduz a nota mas com curvas diferentes
+das verdadeiras (θ muda em média 0,13 a 0,18). Reproduzir a nota não garante as
+curvas verdadeiras, e o lz* depende do formato delas.
+
+**Uso.** As análises principais continuam sem as duas áreas-edição; com os
+parâmetros recalibrados, elas entram só como sensibilidade (mais segura em
+2019 MT, onde quase tudo são valores do INEP reatribuídos, do que em 2018 CN).

@@ -20,3 +20,5 @@ de 26/11/2026 (horários em UTC; Brasília = UTC−3).
 | 05:20 | Rodei H1–H3 nos dados parciais para depurar os scripts | nenhuma hipótese, medida ou limiar foi mudado depois disso; o pré-registro continua valendo como escrito |
 | 05:20 | Amostra das 4 áreas (H1c): 2024 e 2025 sem NU_INSCRICAO nos microdados; corrigido o filtro que descartava essas linhas | bug encontrado na verificação |
 | 05:20 | H1a: vizinhança por θ_EAP de cada área; em H1c, por θ médio das 4 áreas | o lz* combinado soma provas de traços diferentes |
+| 06:05 | Recalibração (subagente) conferida de forma independente: erro médio 0,025–0,029 ponto em amostra nova | — |
+| 06:05 | Parâmetros recalibrados usados só como sensibilidade em H1, como no pré-registro | em 2018 CN 4 itens são estimados (2 mal determinados); reproduzir a nota não garante as curvas, e o lz* depende delas |
