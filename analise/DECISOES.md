@@ -36,3 +36,6 @@ de 26/11/2026 (horários em UTC; Brasília = UTC−3).
 | 14:10 (26/11) | Condição "com imagem" para Gemma 3 e Gemma 4 (pedido do Guilherme): as 431 questões com figura mostradas como imagem recortada do caderno azul, com o texto sem as descrições; 15 seeds | separar modalidade de construto em H1 e H2; análise posterior ao pré-registro, reportada como exploratória |
 | 14:10 | No modo com imagem, as questões sem figura reaproveitam as respostas do modo texto das mesmas seeds (`coleta/combinar_imagem.py`) | o prompt delas seria idêntico; economiza 70% da GPU |
 | 14:10 | Recortes altos divididos em até 4 faixas com 10% de sobreposição (proporção ≤ 1,4) | o modelo redimensiona cada imagem para um quadrado; um recorte alto inteiro ficaria ilegível |
+| 15:51 (26/11) | Llama 2 com 15 seeds terminado; teste do modo com imagem (4 questões do Gemma 3) conferido antes da coleta completa: o modelo descreve o cartum/figura na resposta, ou seja, lê a imagem | — |
+| 19:12 | Coleta com imagem encerrada (letra válida em 99,9%) e instância desligada; logs e scripts (`llama2_15.sh`, `visao.sh`) copiados para `coleta/saida/logs/` | — |
+| 19:15 | `combinar_imagem.py`: `.arrow()` do DuckDB devolve um leitor, não uma tabela; trocado por `.to_arrow_table()` | erro na primeira execução |

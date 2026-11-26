@@ -1,6 +1,8 @@
-modelo,questoes,seeds,dif_C,dif_B,dif_C_acerta_menos,dif_C_acerta_mais,H2a_log_odds_figura,H2a_ep,H2a_p_unilateral,H2a_diferenca_pp,H2c_figura_descricao_modelo,H2c_interacao_oficial,H2c_p_interacao,delta_figura_descricao_modelo_pp,delta_figura_descricao_oficial_pp
-Gemma 3 27B,1324,15,0.243,0.001,0.132,0.111,-0.845,0.168,2.399607897676275e-07,-8.9,-0.789,-0.132,0.6974,-4.7,-5.8
-Gemma 4 31B,1193,15,0.058,0.0,0.035,0.023,-1.094,0.336,0.0005764784686087376,-3.3,-1.153,0.171,0.8076,-1.0,-0.5
-Llama 2 13B,1324,3,0.0,0.0,0.0,0.0,-0.155,0.126,0.10920299671380401,-3.0,-0.098,-0.14,0.5848,1.6,-0.1
-Llama 3 8B,1324,15,0.364,0.0,0.162,0.202,-0.532,0.116,2.175249068332376e-06,-8.9,-0.448,-0.227,0.3398,-3.9,-4.6
-OLMo 2 32B,1324,3,0.01,0.0,0.01,0.0,-0.822,0.147,1.128481365695162e-08,-12.7,-0.66,-0.417,0.1663,-6.9,-9.5
+modelo,modo,questoes,seeds,dif_C,dif_B,dif_C_acerta_menos,dif_C_acerta_mais,H2a_log_odds_figura,H2a_ep,H2a_p_unilateral,H2a_diferenca_pp,H2c_figura_descricao_modelo,H2c_interacao_oficial,H2c_p_interacao,delta_figura_descricao_modelo_pp,delta_figura_descricao_oficial_pp
+Gemma 3 27B,raciocinio,1324,15,0.243,0.001,0.132,0.111,-0.845,0.168,2.399607897676275e-07,-8.9,-0.789,-0.132,0.6974,-4.7,-5.8
+Gemma 3 27B,raciocinio_imagem,1324,15,0.301,0.001,0.15,0.151,-1.496,0.172,2.0624521721240002e-18,-18.3,-1.591,0.212,0.5511,-13.3,-9.3
+Gemma 4 31B,raciocinio,1193,15,0.058,0.0,0.035,0.023,-1.094,0.336,0.0005764784686087376,-3.3,-1.153,0.171,0.8076,-1.0,-0.5
+Gemma 4 31B,raciocinio_imagem,1146,15,0.073,0.0,0.045,0.029,-1.927,0.327,1.9091404704853363e-09,-7.6,-1.885,-0.237,0.7332,-4.5,-3.3
+Llama 2 13B,raciocinio,1324,15,0.406,0.0,0.169,0.236,-0.167,0.109,0.06229375876817431,-3.2,-0.094,-0.178,0.422,1.5,-0.8
+Llama 3 8B,raciocinio,1324,15,0.364,0.0,0.162,0.202,-0.532,0.116,2.175249068332376e-06,-8.9,-0.448,-0.227,0.3398,-3.9,-4.6
+OLMo 2 32B,raciocinio,1324,3,0.01,0.0,0.01,0.0,-0.822,0.147,1.128481365695162e-08,-12.7,-0.66,-0.417,0.1663,-6.9,-9.5

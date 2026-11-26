@@ -1,31 +1,43 @@
-modelo,grupo,log_odds,ep,delta_com_pp,delta_sem_pp,p_holm,ic95
-Gemma 3 27B,TEM_FORMULA,0.19,0.24,4.0,1.2,0.8566,
-Gemma 3 27B,TEM_TABELA,-0.226,0.306,-0.7,1.6,0.8566,
-Gemma 3 27B,TEXTO_LONGO,-0.807,0.16,-3.8,4.2,0.0,
-Gemma 3 27B,TEXTO_CURTO,0.808,0.184,5.7,-0.6,0.0,
-Gemma 3 27B,IN_DEPENDE_FIGURA=0,,,3.7,,,"(0.021, 0.053)"
-Gemma 3 27B,IN_DEPENDE_FIGURA=1,,,-5.2,,,"(-0.084, -0.018)"
-Gemma 4 31B,TEM_FORMULA,-0.02,0.498,2.1,1.6,0.9683,
-Gemma 4 31B,TEM_TABELA,2.283,1.073,3.7,1.6,0.0776,
-Gemma 4 31B,TEXTO_LONGO,-0.931,0.322,0.4,2.4,0.0155,
-Gemma 4 31B,TEXTO_CURTO,0.974,0.437,2.2,1.4,0.0776,
-Gemma 4 31B,IN_DEPENDE_FIGURA=0,,,2.5,,,"(0.016, 0.034)"
-Gemma 4 31B,IN_DEPENDE_FIGURA=1,,,-0.8,,,"(-0.032, 0.013)"
-Llama 2 13B,TEM_FORMULA,0.121,0.158,5.0,2.8,0.8877,
-Llama 2 13B,TEM_TABELA,-0.354,0.239,-3.1,3.4,0.4156,
-Llama 2 13B,TEXTO_LONGO,-0.255,0.116,-0.2,4.6,0.1111,
-Llama 2 13B,TEXTO_CURTO,0.055,0.118,3.6,2.7,0.8877,
-Llama 2 13B,IN_DEPENDE_FIGURA=0,,,3.8,,,"(0.012, 0.063)"
-Llama 2 13B,IN_DEPENDE_FIGURA=1,,,0.8,,,"(-0.031, 0.047)"
-Llama 3 8B,TEM_FORMULA,-0.026,0.142,2.5,2.5,0.8556,
-Llama 3 8B,TEM_TABELA,-0.242,0.198,-1.5,2.7,0.4419,
-Llama 3 8B,TEXTO_LONGO,-0.37,0.109,-1.5,4.5,0.0021,
-Llama 3 8B,TEXTO_CURTO,0.481,0.113,7.7,-0.1,0.0001,
-Llama 3 8B,IN_DEPENDE_FIGURA=0,,,4.7,,,"(0.027, 0.067)"
-Llama 3 8B,IN_DEPENDE_FIGURA=1,,,-4.2,,,"(-0.077, -0.01)"
-OLMo 2 32B,TEM_FORMULA,0.196,0.179,5.2,1.0,0.2734,
-OLMo 2 32B,TEM_TABELA,-0.479,0.245,-6.8,1.9,0.1018,
-OLMo 2 32B,TEXTO_LONGO,-0.528,0.135,-3.7,4.0,0.0003,
-OLMo 2 32B,TEXTO_CURTO,0.619,0.145,7.0,-1.4,0.0001,
-OLMo 2 32B,IN_DEPENDE_FIGURA=0,,,4.6,,,"(0.026, 0.065)"
-OLMo 2 32B,IN_DEPENDE_FIGURA=1,,,-8.1,,,"(-0.123, -0.042)"
+modelo,modo,grupo,log_odds,ep,delta_com_pp,delta_sem_pp,p_holm,ic95
+Gemma 3 27B,raciocinio,TEM_FORMULA,0.19,0.24,4.0,1.2,0.8566,
+Gemma 3 27B,raciocinio,TEM_TABELA,-0.226,0.306,-0.7,1.6,0.8566,
+Gemma 3 27B,raciocinio,TEXTO_LONGO,-0.807,0.16,-3.8,4.2,0.0,
+Gemma 3 27B,raciocinio,TEXTO_CURTO,0.808,0.184,5.7,-0.6,0.0,
+Gemma 3 27B,raciocinio,IN_DEPENDE_FIGURA=0,,,3.7,,,"(0.021, 0.053)"
+Gemma 3 27B,raciocinio,IN_DEPENDE_FIGURA=1,,,-5.2,,,"(-0.084, -0.018)"
+Gemma 3 27B,raciocinio_imagem,TEM_FORMULA,0.084,0.233,4.3,2.1,1.0,
+Gemma 3 27B,raciocinio_imagem,TEM_TABELA,0.116,0.303,4.1,2.2,1.0,
+Gemma 3 27B,raciocinio_imagem,TEXTO_LONGO,-1.22,0.161,-6.9,6.9,0.0,
+Gemma 3 27B,raciocinio_imagem,TEXTO_CURTO,1.322,0.187,10.1,-1.6,0.0,
+Gemma 3 27B,raciocinio_imagem,IN_DEPENDE_FIGURA=0,,,6.9,,,"(0.051, 0.085)"
+Gemma 3 27B,raciocinio_imagem,IN_DEPENDE_FIGURA=1,,,-11.5,,,"(-0.158, -0.072)"
+Gemma 4 31B,raciocinio,TEM_FORMULA,-0.02,0.498,2.1,1.6,0.9683,
+Gemma 4 31B,raciocinio,TEM_TABELA,2.283,1.073,3.7,1.6,0.0776,
+Gemma 4 31B,raciocinio,TEXTO_LONGO,-0.931,0.322,0.4,2.4,0.0155,
+Gemma 4 31B,raciocinio,TEXTO_CURTO,0.974,0.437,2.2,1.4,0.0776,
+Gemma 4 31B,raciocinio,IN_DEPENDE_FIGURA=0,,,2.5,,,"(0.016, 0.034)"
+Gemma 4 31B,raciocinio,IN_DEPENDE_FIGURA=1,,,-0.8,,,"(-0.032, 0.013)"
+Gemma 4 31B,raciocinio_imagem,TEM_FORMULA,0.285,0.439,3.1,1.6,0.5162,
+Gemma 4 31B,raciocinio_imagem,TEM_TABELA,2.718,1.057,4.9,1.5,0.0202,
+Gemma 4 31B,raciocinio_imagem,TEXTO_LONGO,-2.231,0.336,-3.1,4.2,0.0,
+Gemma 4 31B,raciocinio_imagem,TEXTO_CURTO,1.757,0.446,3.9,0.7,0.0002,
+Gemma 4 31B,raciocinio_imagem,IN_DEPENDE_FIGURA=0,,,3.7,,,"(0.028, 0.046)"
+Gemma 4 31B,raciocinio_imagem,IN_DEPENDE_FIGURA=1,,,-3.9,,,"(-0.073, -0.009)"
+Llama 2 13B,raciocinio,TEM_FORMULA,0.063,0.137,3.8,2.8,0.647,
+Llama 2 13B,raciocinio,TEM_TABELA,-0.321,0.19,-2.8,3.2,0.2769,
+Llama 2 13B,raciocinio,TEXTO_LONGO,-0.219,0.101,0.1,4.3,0.1189,
+Llama 2 13B,raciocinio,TEXTO_CURTO,0.111,0.103,4.2,2.2,0.5631,
+Llama 2 13B,raciocinio,IN_DEPENDE_FIGURA=0,,,3.7,,,"(0.015, 0.059)"
+Llama 2 13B,raciocinio,IN_DEPENDE_FIGURA=1,,,0.5,,,"(-0.029, 0.04)"
+Llama 3 8B,raciocinio,TEM_FORMULA,-0.026,0.142,2.5,2.5,0.8556,
+Llama 3 8B,raciocinio,TEM_TABELA,-0.242,0.198,-1.5,2.7,0.4419,
+Llama 3 8B,raciocinio,TEXTO_LONGO,-0.37,0.109,-1.5,4.5,0.0021,
+Llama 3 8B,raciocinio,TEXTO_CURTO,0.481,0.113,7.7,-0.1,0.0001,
+Llama 3 8B,raciocinio,IN_DEPENDE_FIGURA=0,,,4.7,,,"(0.027, 0.067)"
+Llama 3 8B,raciocinio,IN_DEPENDE_FIGURA=1,,,-4.2,,,"(-0.077, -0.01)"
+OLMo 2 32B,raciocinio,TEM_FORMULA,0.196,0.179,5.2,1.0,0.2734,
+OLMo 2 32B,raciocinio,TEM_TABELA,-0.479,0.245,-6.8,1.9,0.1018,
+OLMo 2 32B,raciocinio,TEXTO_LONGO,-0.528,0.135,-3.7,4.0,0.0003,
+OLMo 2 32B,raciocinio,TEXTO_CURTO,0.619,0.145,7.0,-1.4,0.0001,
+OLMo 2 32B,raciocinio,IN_DEPENDE_FIGURA=0,,,4.6,,,"(0.026, 0.065)"
+OLMo 2 32B,raciocinio,IN_DEPENDE_FIGURA=1,,,-8.1,,,"(-0.123, -0.042)"

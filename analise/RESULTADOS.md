@@ -1,18 +1,20 @@
 # Resultados: LLMs na régua do ENEM (rodada 2)
 
 Cinco modelos abertos responderam as 1.480 questões do ENEM de 2018 a 2025
-(texto, com figuras descritas), com temperatura 0,7:
+(texto, com figuras descritas), com temperatura 0,7; o Gemma 3 e o Gemma 4
+também com as figuras em imagem:
 
 | Modelo | Corte de treino | Seeds (modo principal) | Acerto | Nota média CH / CN / LC / MT |
 |---|---|---|---|---|
-| Llama 2 13B | set/2022 | 3 | 46% | ver `saida/llms.parquet` |
-| Llama 3 8B | mar/2023 | 15 | 62% | 683 / 625 / 628 / 544 |
-| OLMo 2 32B | dez/2023 | 3 | 71% | ver `saida/llms.parquet` |
-| Gemma 3 27B | ago/2024 | 15 | 86% | 785 / 749 / 686 / 822 |
-| Gemma 4 31B | jan/2025 | 15 | 97% | 832 / 844 / 772 / 961 |
+| Llama 2 13B | set/2022 | 15 | 45% | 613 / 512 / 561 / 479 |
+| Llama 3 8B | mar/2023 | 15 | 62% | 687 / 623 / 631 / 568 |
+| OLMo 2 32B | dez/2023 | 3 | 71% | 746 / 671 / 645 / 688 |
+| Gemma 3 27B | ago/2024 | 15 | 86% | 783 / 749 / 681 / 824 |
+| Gemma 4 31B | jan/2025 | 15 | 97% | 831 / 845 / 769 / 964 |
 
 Além do modo principal (raciocínio breve e "Resposta: X"), cada modelo rodou
-3 seeds com as alternativas embaralhadas e 3 no modo "só a letra"; os modelos
+3 seeds com as alternativas embaralhadas (15 no Llama 2) e 3 no modo "só a
+letra"; os modelos
 base fizeram o teste de memorização. As hipóteses foram pré-registradas antes
 da coleta (`PREREGISTRO.md`); as decisões tomadas durante a execução estão em
 `DECISOES.md`. Salvo indicação, os números excluem Natureza 2018 e Matemática
@@ -24,8 +26,8 @@ com θ a menos de 0,15 do modelo.
 
 | Hipótese | Resultado |
 |---|---|
-| **H1** ajuste da pessoa | **Sustentada** para 4 dos 5 modelos: o padrão de acertos é mais atípico que o de estudantes de mesma nota, também sem as questões de figura. O Gemma 4 não se distingue dos estudantes. |
-| **H2** DIF | **Sustentada.** Os cinco modelos vão relativamente pior nas questões que dependem de figura (significativo em 4). Llama 3 8B e Gemma 3 27B têm mais de 15% das questões com DIF forte (36% e 24%). |
+| **H1** ajuste da pessoa | **Sustentada** para 4 dos 5 modelos: o padrão de acertos é mais atípico que o de estudantes de mesma nota, também sem as questões de figura. O Gemma 4 não se distingue dos estudantes lendo descrições, mas passa a se distinguir vendo a figura em imagem (exploratória). |
+| **H2** DIF | **Sustentada.** Os cinco modelos vão relativamente pior nas questões que dependem de figura (significativo em 4). Llama 2 13B, Llama 3 8B e Gemma 3 27B têm mais de 15% das questões com DIF forte (41%, 36% e 24%). |
 | **H3** contaminação | **Pelo critério do pré-registro, sustentada, mas só por causa do Llama 2 13B.** Nos três modelos principais não há sinal; sem o Llama 2, o efeito some. |
 
 ## H1 — ajuste da pessoa
@@ -37,7 +39,7 @@ de área-edição (`h1.py`, figuras `saida/fig_h1_lz.png` e
 
 | Modelo | Casos | Percentil (H1a) | Sem figura (H1b) | lz* < −1,645 | Esperado |
 |---|---|---|---|---|---|
-| Llama 2 13B | 90 | **0,19** (0,14–0,25) | **0,21** (0,16–0,28) | 39% | 6% |
+| Llama 2 13B | 450 | **0,19** (0,15–0,25) | **0,22** (0,17–0,28) | 37% | 6% |
 | Llama 3 8B | 450 | **0,24** (0,18–0,31) | **0,30** (0,22–0,38) | 37% | 7% |
 | OLMo 2 32B | 90 | **0,25** (0,18–0,32) | **0,37** (0,30–0,45) | 33% | 8% |
 | Gemma 3 27B | 450 | **0,29** (0,23–0,36) | **0,37** (0,29–0,46) | 22% | 9% |
@@ -47,7 +49,7 @@ de área-edição (`h1.py`, figuras `saida/fig_h1_lz.png` e
   estudantes, mas o desajuste continua em quatro deles. A figura explica parte
   do efeito, não todo.
 - **H1c** (as 4 áreas da edição somadas, `h1_combinado.csv`): lz* abaixo do
-  corte em 62% (Llama 3), 68% (Gemma 3), 71% (OLMo) e 75% (Llama 2) das
+  corte em 62% (Llama 3), 68% (Gemma 3), 71% (OLMo) e 80% (Llama 2) das
   edições, contra 5% a 15% dos estudantes de nota média semelhante. O Gemma 4
   fica acima de todos os estudantes das 4 áreas, sem comparação humana possível.
 - **Sensibilidade:** com Natureza 2018 e Matemática 2019 recalibradas, os
@@ -73,7 +75,7 @@ de área-edição (`h1.py`, figuras `saida/fig_h1_lz.png` e
 | Gemma 3 27B | −0,85 | < 0,001 | −8,9 p.p. |
 | Gemma 4 31B | −1,09 | < 0,001 | −3,3 p.p. |
 | OLMo 2 32B | −0,82 | < 0,001 | −12,7 p.p. |
-| Llama 2 13B | −0,16 | 0,11 | −3,0 p.p. |
+| Llama 2 13B | −0,17 | 0,06 | −3,2 p.p. |
 
 **H2b (DIF forte por questão).** Com 15 seeds, a probabilidade de acerto do
 modelo em cada questão é estimada; questão com DIF C = |Δ| ≥ 0,10 e
@@ -84,8 +86,9 @@ significativo com FDR de 5%:
 | Llama 3 8B | **36%** | 16% | 20% |
 | Gemma 3 27B | **24%** | 13% | 11% |
 | Gemma 4 31B | 6% | 4% | 2% |
+| Llama 2 13B | **41%** | 17% | 24% |
 
-Com 3 seeds, OLMo 2 (1%) e Llama 2 (0%) não têm poder para esse teste.
+Com 3 seeds, o OLMo 2 (1%) não tem poder para esse teste.
 
 **H2c (qualidade da descrição).** O efeito de figura é parecido nas edições com
 descrição oficial do INEP (2022–2024) e nas com descrição escrita por modelo
@@ -104,8 +107,8 @@ posterior para outro) (`h3.py`, figura `saida/fig_h3.png`):
 
 | Teste | 5 modelos | 3 modelos principais | Sem o Llama 2 |
 |---|---|---|---|
-| H3a resíduo do 3PL | **+3,0 p.p.** (0,2 a 5,7), p = 0,02 | −1,9 p.p. (−5,1 a 1,2) | −0,7 p.p. (−3,7 a 2,3) |
-| H3b queda ao embaralhar | **+3,7 p.p.** (0,7 a 6,7), p = 0,008 | +1,6 p.p. (−1,6 a 4,8) | +1,6 p.p. (−1,5 a 4,7) |
+| H3a resíduo do 3PL | **+2,5 p.p.** (−0,1 a 5,1), p = 0,03 | −1,9 p.p. (−5,1 a 1,2) | −0,7 p.p. (−3,7 a 2,3) |
+| H3b queda ao embaralhar | **+2,7 p.p.** (0,2 a 5,2), p = 0,02 | +1,6 p.p. (−1,6 a 4,8) | +1,6 p.p. (−1,5 a 4,7) |
 | H3c memorização (ROUGE-L) | −0,005 (−0,013 a 0,003) | — | — |
 | H3d OLMo: questão nos dados de treino | +2,4 p.p. (−20 a 24), 10 questões | — | — |
 
@@ -113,10 +116,15 @@ posterior para outro) (`h3.py`, figura `saida/fig_h3.png`):
 - Pelo critério pré-registrado (ao menos dois de H3a–H3d positivos com
   p < 0,05), H3 é sustentada. Mas H3a e H3b dependem inteiramente do Llama 2
   13B, o modelo de corte mais antigo (provas de 2018–2021 antes do corte): tirar
-  qualquer outro modelo mantém o efeito, tirar o Llama 2 o anula.
-- No Llama 2, as questões anteriores ao corte têm resíduo de +5,1 p.p. contra
-  +1,5 p.p. nas posteriores, e a queda ao embaralhar é de 3,9 contra 0,5 p.p.
-  É um sinal compatível com contaminação, mas vem de um modelo, com 3 seeds.
+  o Llama 2 anula os dois; tirar outro modelo mantém ao menos um deles
+  (sem o OLMo, H3a cai para +1,3 p.p., p = 0,18; sem o Gemma 4, H3b fica com
+  p = 0,06).
+- No Llama 2 (15 seeds), as questões anteriores ao corte têm resíduo de
+  +4,6 p.p. contra +1,3 p.p. nas posteriores, e a queda ao embaralhar é de
+  3,2 contra 0,8 p.p. Com 15 seeds o efeito encolheu um pouco em relação à
+  rodada com 3 (5,1 contra 1,5; 3,9 contra 0,5), mas continua. É um sinal
+  compatível com contaminação, mas vem de um modelo só, e o IC 95% de H3a
+  já encosta no zero.
 - Nos três modelos principais não há sinal em nenhum teste. O intervalo de
   H3a exclui uma vantagem acima de cerca de 1 ponto percentual por questão.
 - O teste de memorização não acha diferença: os modelos base reproduzem em
@@ -125,11 +133,42 @@ posterior para outro) (`h3.py`, figura `saida/fig_h3.png`):
   inglês): o corpus é quase todo em inglês e a busca é por texto exato. H3d não
   tem poder.
 
+## Com a figura em imagem (exploratória)
+
+Fora do pré-registro, a pedido do Guilherme: o Gemma 3 e o Gemma 4 aceitam
+imagem, então as 431 questões com figura foram rodadas de novo com o recorte da
+questão no caderno azul (texto sem as descrições), nas mesmas 15 seeds. As
+questões sem figura reaproveitam as respostas do modo texto
+(`coleta/combinar_imagem.py`). Se o efeito de figura fosse só de modalidade (o
+modelo não via a figura), ele deveria sumir com a imagem.
+
+| Modelo | Condição | Acerto nas questões com figura | Efeito da figura (H2a) | Percentil do lz* (H1) | Nota CH / CN / LC / MT |
+|---|---|---|---|---|---|
+| Gemma 3 27B | descrição | 78% | −8,9 p.p. | 0,29 (0,23–0,36) | 783 / 749 / 681 / 824 |
+| Gemma 3 27B | imagem | 67% | **−18,3 p.p.** | **0,21** (0,15–0,29) | 774 / 715 / 681 / 786 |
+| Gemma 4 31B | descrição | 95% | −3,3 p.p. | 0,47 (0,37–0,56) | 831 / 845 / 769 / 964 |
+| Gemma 4 31B | imagem | 91% | **−7,6 p.p.** | **0,34** (0,25–0,44) | 831 / 827 / 773 / 927 |
+
+- Com a imagem, o efeito de figura dobra nos dois modelos (p < 0,001) e o
+  padrão de acertos fica mais atípico. O Gemma 4, que lendo descrições não se
+  distinguia dos estudantes em H1, passa a se distinguir (19% dos casos abaixo
+  do corte de lz*, contra 4,5% esperado).
+- A descrição em texto ajudava os modelos. Ver a figura como o estudante vê não
+  os aproxima dos estudantes; a diferença em questões de figura não é só falta
+  de acesso à imagem.
+- DIF forte: 30% das questões no Gemma 3 (24% com descrição) e 7% no Gemma 4
+  (6%).
+- Ressalvas: o recorte é da prova impressa (figuras altas divididas em até 4
+  faixas) e o codificador de imagem dos modelos trabalha em baixa resolução;
+  parte da queda pode ser leitura da imagem, não raciocínio. Ainda assim, é a
+  mesma informação que o estudante recebe.
+
 ## Limites
 
-- Llama 2 e OLMo têm 3 seeds; os testes por questão de H2 não valem para eles.
-- Sem as questões que dependem de figura o desajuste diminui: parte de H1 é
-  efeito de modalidade.
+- O OLMo tem 3 seeds; os testes por questão de H2 não valem para ele.
+- Sem as questões que dependem de figura o desajuste diminui, mas mostrar a
+  figura em imagem (Gemma 3 e 4) o aumenta: a diferença nas questões de figura
+  não se resolve dando ao modelo a mesma modalidade do estudante.
 - Descrições de figura de 2018–2021 e 2025 foram escritas por modelo; H2c não
   achou diferença em relação às oficiais.
 - H3 não detecta familiaridade com o estilo do ENEM aprendida em provas
@@ -139,6 +178,7 @@ posterior para outro) (`h3.py`, figura `saida/fig_h3.png`):
 ## Para refazer
 
 ```
+.venv/bin/python -I coleta/combinar_imagem.py                              # completa o modo com imagem
 .venv/bin/python -I analise/pontuar.py                                    # θ e lz* (estudantes ~20 min)
 .venv/bin/python -I analise/pontuar.py --so llms --recalibrado --anos 2018 2019
 .venv/bin/python -I analise/pontuar.py --so estudantes --recalibrado --anos 2018 2019

@@ -129,17 +129,17 @@ ul.limites { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 
       <div class="grafico" id="g-h3b"></div>
     </div>
     <div class="tabela"><table id="t-h3"></table></div>
-    <p class="nota small muted">Com os cinco modelos, os dois testes dão efeito positivo, mas ele depende inteiramente do Llama 2 13B, o modelo de corte mais antigo: tirar qualquer outro modelo mantém o efeito, tirar o Llama 2 o anula. Nos três modelos principais não há sinal. O teste de memorização não acha diferença, e a busca nos dados de treino do OLMo achou só 10 questões (o corpus é quase todo em inglês).</p>
+    <p class="nota small muted">Com os cinco modelos, os dois testes dão efeito positivo, mas ele depende inteiramente do Llama 2 13B, o modelo de corte mais antigo: tirar o Llama 2 anula os dois testes; tirar outro modelo mantém ao menos um deles. Com 15 seeds no Llama 2 o sinal encolheu um pouco, mas continua. Nos três modelos principais não há sinal. O teste de memorização não acha diferença, e a busca nos dados de treino do OLMo achou só 10 questões (o corpus é quase todo em inglês).</p>
   </section>
 
   <section>
     <h2>Limites</h2>
     <ul class="limites">
       <li>Cinco modelos: as seeds tornam a estimativa de cada modelo precisa, mas não são pessoas diferentes. Generalizar para "LLMs" pede cuidado.</li>
-      <li>Modalidade: os modelos leem descrições de figura. Parte de H1 e H2 é diferença de modalidade, não necessariamente de construto.</li>
+      <li>Modalidade: no modo principal os modelos leem descrições de figura. Com a imagem (Gemma 3 e 4) o desajuste aumenta em vez de diminuir; o recorte da prova e a resolução do codificador de imagem podem pesar nisso.</li>
       <li>Teto: o Gemma 4 acerta 97% e passa da maior nota humana em parte das provas, onde o lz* tem pouca resolução.</li>
       <li>H3 não detecta familiaridade com o estilo do ENEM aprendida em provas anteriores a 2018.</li>
-      <li>Llama 2 e OLMo têm menos seeds; os testes por questão de H2 não valem para eles.</li>
+      <li>OLMo tem 3 seeds; os testes por questão de H2 não valem para ele. A condição com imagem não estava no pré-registro: é exploratória.</li>
     </ul>
   </section>
 
@@ -154,8 +154,9 @@ const D = /*__DADOS__*/null;
 const COR = { "llama2-13b": "var(--s1)", "llama3-8b": "var(--s2)", "olmo2-32b": "var(--s3)", "gemma3-27b": "var(--s4)", "gemma4-31b": "var(--s5)" };
 const NOME = Object.fromEntries(D.modelos.map(m => [m.id, m.nome]));
 const pct = v => (v * 100).toFixed(0) + "%";
-const pp = v => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(1) + " p.p.";
-const f2 = v => v.toFixed(2).replace(".", ",");
+const pp = v => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(1).replace(".", ",") + " p.p.";
+const f2 = v => v.toFixed(2).replace(".", ",").replace("-", "−");
+const f1 = v => (v < 0 ? "−" : v > 0 ? "+" : "") + Math.abs(v).toFixed(1).replace(".", ",");
 const f3 = v => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(3).replace(".", ",");
 const fp = p => p < 0.001 ? "< 0,001" : p.toFixed(3).replace(".", ",");
 const NS = "http://www.w3.org/2000/svg";
@@ -180,8 +181,8 @@ function legenda(caixa, itens) {
 
 // ---------- veredictos
 document.getElementById("veredictos").innerHTML = [
-  ["H1", "sim", "Sustentada em 4 dos 5 modelos", "O padrão de acertos é mais atípico que o de estudantes de mesma nota, também sem as questões de figura. O Gemma 4 não se distingue dos estudantes."],
-  ["H2", "sim", "Sustentada", "Os modelos vão relativamente pior nas questões que dependem de figura e melhor nas só de texto. Llama 3 e Gemma 3 têm mais de 15% das questões com diferença forte em relação aos humanos."],
+  ["H1", "sim", "Sustentada em 4 dos 5 modelos", "O padrão de acertos é mais atípico que o de estudantes de mesma nota, também sem as questões de figura. O Gemma 4 não se distingue dos estudantes lendo descrições, mas passa a se distinguir quando vê a figura em imagem."],
+  ["H2", "sim", "Sustentada", "Os modelos vão relativamente pior nas questões que dependem de figura e melhor nas só de texto. Llama 2, Llama 3 e Gemma 3 têm mais de 15% das questões com diferença forte em relação aos humanos. Vendo a imagem, o efeito da figura dobra."],
   ["H3", "parcial", "Só no modelo mais antigo", "Nos três modelos principais não há sinal de contaminação. O efeito que aparece com os cinco modelos depende inteiramente do Llama 2 13B."],
 ].map(([h, cls, t, txt]) => `<div class="verdict"><span class="tag">${h}</span><div><strong><span class="pill ${cls}">${cls === "sim" ? "sustentada" : "parcial"}</span>${t}</strong><span class="muted">${txt}</span></div></div>`).join("");
 document.getElementById("val-n").textContent = D.validacao.n;
@@ -252,7 +253,7 @@ tabela("t-modelos", [["Modelo"], ["Corte de treino"], ["Seeds", "num"], ["Acerto
   legenda(caixa, [{ estilo: "background:var(--muted)", txt: "não depende de figura (círculo)" }, { estilo: "border:2px solid var(--muted);border-radius:2px", txt: "depende de figura (quadrado)" }, { estilo: "background:transparent", txt: "linhas: IC de 95%" }]);
   tabela("t-h2", [["Modelo"], ["Seeds", "num"], ["Efeito da figura", "num"], ["Log-odds", "num"], ["p", "num"], ["Questões com DIF forte", "num"], ["Figura: descrição por modelo / oficial", "num"]],
     D.H2.map(h => [chave(h.id), h.seeds, (h.dif_pp > 0 ? "+" : "−") + Math.abs(h.dif_pp).toFixed(1).replace(".", ",") + " p.p.", f2(h.logodds), fp(h.p),
-      h.seeds >= 15 ? pct(h.difC) : "sem poder (3 seeds)", `${String(h.fig_modelo).replace(".", ",")} / ${String(h.fig_oficial).replace(".", ",")} p.p.`]));
+      h.seeds >= 15 ? pct(h.difC) : "sem poder (3 seeds)", `${f1(h.fig_modelo)} / ${f1(h.fig_oficial)} p.p.`]));
 })();
 
 // ---------- modelos com visão
@@ -262,7 +263,10 @@ if (D.VISAO && D.VISAO.length) {
   tabela("t-visao", [["Modelo"], ["Condição"], ["Acerto nas questões com figura", "num"], ["Δ nas questões com figura", "num"], ["Efeito da figura (H2a)", "num"], ["p", "num"], ["Percentil do lz* (H1)", "num"]],
     D.VISAO.flatMap(v => [["txt", "descrição em texto"], ["img", "imagem"]].map(([s, rot]) => [chave(v.id), rot, pct(v["acc_fig_" + s]), pp(v["fig_" + s]),
       (v["efeito_" + s] > 0 ? "+" : "−") + Math.abs(v["efeito_" + s]).toFixed(1).replace(".", ",") + " p.p.", fp(v["p_" + s]), `${f2(v["h1_" + s])} (${ic(v["h1_ic_" + s])})`])));
-  document.getElementById("visao-leitura").textContent = "Leitura: se o efeito negativo da figura some com a imagem, ele era de modalidade (o modelo não via a figura); se continua, a diferença está em como o modelo responde.";
+  const n = s => (s < 0 ? "−" : "+") + Math.abs(s).toFixed(1).replace(".", ",");
+  document.getElementById("visao-leitura").textContent = "Leitura: se o efeito negativo da figura sumisse com a imagem, ele seria de modalidade (o modelo só não via a figura). Ele faz o contrário: aumenta (" +
+    D.VISAO.map(v => `${NOME[v.id]}: ${n(v.efeito_txt)} → ${n(v.efeito_img)} p.p.`).join("; ") +
+    "), e o lz* fica mais atípico. A descrição em texto ajudava os modelos; ver a figura como o estudante vê não os aproxima dos estudantes. Análise exploratória, fora do pré-registro.";
 }
 
 // ---------- H3: linhas por edição com cortes

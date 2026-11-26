@@ -32,6 +32,6 @@ for pasta_img in sorted(SAIDA.glob("*/raciocinio_imagem")):
             FROM read_parquet('{texto}/parte_*.parquet', union_by_name = true) r
             JOIN read_parquet('{QUESTOES}') q
               ON q.NU_ANO = r.NU_ANO AND q.CO_ITEM = r.CO_ITEM AND coalesce(q.TP_LINGUA, -1) = coalesce(r.TP_LINGUA, -1)
-            WHERE coalesce(q.QT_FIGURAS, 0) = 0""").arrow()
+            WHERE coalesce(q.QT_FIGURAS, 0) = 0""").to_arrow_table()
         pq.write_table(t, destino, compression="zstd")
         print(f"{modelo} seed {seed}: {t.num_rows} respostas sem figura copiadas do modo texto")
