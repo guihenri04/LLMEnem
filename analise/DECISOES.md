@@ -25,3 +25,9 @@ de 26/11/2026 (horários em UTC; Brasília = UTC−3).
 | 06:57 | Busca no infini-gram (subagente) conferida: refiz uma consulta marcada e obtive a mesma contagem | — |
 | 06:57 | H3d fica com poder muito baixo: só 10 de 1480 questões aparecem nos dados do OLMo (7 de inglês, 3 de Matemática 2019, área-edição suspeita); na análise principal sobram 7 | a busca exata quase não acha texto em português num corpus majoritariamente em inglês; o resultado é um piso, não uma medida de contaminação |
 | 06:57 | Regra de marcação do subagente mantida, inclusive o teto de 20 ocorrências por alternativa | evita marcar alternativas genéricas (ex.: "128 + 64 + ... + 1") |
+| 08:58 | Coleta obrigatória não termina até 09:00 UTC (Gemma 4 acabou às 08:58; faltam OLMo e memorização): fica com 15 seeds | regra combinada |
+| 08:59 | Licença do Llama 2 aprovada (acesso confirmado às 08:59): Llama 2 13B entra no fim, 3 seeds em cada modo | pedido do Guilherme |
+| 10:28 | Coleta encerrada (TUDO_FIM) e instância desligada logo depois; respostas, logs e lista de pacotes copiados para o repositório | — |
+| 10:40 | H3: o efeito fixo de questão passou a ser absorvido por subtração da média (FWL), com um modelo de referência fora das indicadoras de modelo × área | a versão com indicadoras de questão dava erro-padrão degenerado (colinearidade entre modelo × área e questão); o estimador pontual é o mesmo |
+| 10:40 | H3: acrescentada a robustez "tirando um modelo de cada vez" | o efeito com 5 modelos dependia de um só (Llama 2); isso precisa estar no relatório |
+| 10:45 | `RESULTADOS.md` reescrito para a rodada 2; a versão da rodada 1 fica no histórico do git (PR #5) | — |

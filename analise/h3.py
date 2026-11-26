@@ -22,6 +22,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import statsmodels.api as sm
 import statsmodels.formula.api as smf
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -70,6 +71,36 @@ def marcar(r: pd.DataFrame, coluna_modelo: str = "MODELO") -> pd.DataFrame:
 
 
 def regressao(d: pd.DataFrame, y: str, x: str = "ANTERIOR", efeitos: str = "C(MODELO):C(SG_AREA) + C(ITEM)") -> dict:
+    """MQO com efeitos fixos e erro-padrão agrupado por questão.
+
+    O efeito fixo de questão é absorvido por subtração da média dentro da questão
+    (Frisch–Waugh–Lovell); os demais efeitos entram como variáveis indicadoras.
+    Com o cluster aninhado no efeito fixo, não é preciso corrigir os graus de
+    liberdade pelo efeito absorvido. Sem C(ITEM) nos efeitos, é MQO comum."""
+    d = d.dropna(subset=[y, x]).copy()
+    if "C(ITEM)" in efeitos:
+        outros = [t.strip() for t in efeitos.split("+") if t.strip() != "C(ITEM)"]
+        # um modelo de referência sai das indicadoras: a área já está no efeito fixo de questão
+        ref = sorted(d.MODELO.unique())[0]
+        if "C(MODELO):C(SG_AREA)" in outros:
+            X = pd.get_dummies(d.MODELO.astype(str) + "|" + d.SG_AREA.astype(str), prefix="MA", dtype=float)
+            X = X[[c for c in X.columns if not c.startswith(f"MA_{ref}|")]]
+        else:
+            X = pd.get_dummies(d.MODELO.astype(str), prefix="M", dtype=float)
+            X = X[[c for c in X.columns if c != f"M_{ref}"]]
+        X.insert(0, x, d[x].astype(float).values)
+        X["_y"] = d[y].astype(float).values
+        X = X - X.groupby(d.ITEM.values).transform("mean")
+        Y = X.pop("_y")
+        X = X.loc[:, X.abs().sum() > 1e-12]
+        m = sm.OLS(Y.values, X.values).fit(cov_type="cluster", cov_kwds={"groups": pd.factorize(d.ITEM)[0]})
+        j = list(X.columns).index(x)
+        b, se = float(m.params[j]), float(m.bse[j])
+        ic = (b - 1.96 * se, b + 1.96 * se)
+        p_bi = float(m.pvalues[j])
+        return {"efeito": round(b, 4), "ic95": (round(ic[0], 4), round(ic[1], 4)),
+                "p_unilateral": round(p_bi / 2 if b > 0 else 1 - p_bi / 2, 4),
+                "observacoes": int(m.nobs), "questoes": d.ITEM.nunique(), "modelos": d.MODELO.nunique()}
     m = smf.ols(f"{y} ~ {x} + {efeitos}", data=d).fit(cov_type="cluster", cov_kwds={"groups": pd.factorize(d.ITEM)[0]})
     b, se = float(m.params[x]), float(m.bse[x])
     ic = m.conf_int().loc[x]
@@ -143,6 +174,18 @@ def main() -> None:
                        **regressao(todos, "RESIDUO", x="IN_NO_TREINO", efeitos="C(MODELO):C(SG_AREA) + C(NU_ANO)")})
         print(ig.groupby("NU_ANO").IN_NO_TREINO.mean().round(3).to_string())
 
+    # robustez: tirando um modelo de cada vez (H3a e H3b)
+    for m in sorted(r.MODELO.unique()):
+        linhas.append({"hipotese": "H3a (sem um modelo)", "medida": f"sem {comum.NOMES.get(m, m)}",
+                       **regressao(r[r.MODELO != m], "RESIDUO")})
+        if "raciocinio_embaralhado" in acc.columns:
+            linhas.append({"hipotese": "H3b (sem um modelo)", "medida": f"sem {comum.NOMES.get(m, m)}",
+                           **regressao(acc[acc.MODELO != m], "QUEDA")})
+    if "raciocinio_embaralhado" in acc.columns:
+        principais_b = acc[acc.MODELO.isin(["llama3-8b", "gemma3-27b", "gemma4-31b"])]
+        linhas.append({"hipotese": "H3b", "medida": "queda ao embaralhar (3 modelos principais)",
+                       **regressao(principais_b, "QUEDA")})
+        print(acc.pivot_table(index="MODELO", columns="NU_ANO", values="QUEDA", aggfunc="mean").round(3).to_string())
     res = pd.DataFrame(linhas)
     res.to_csv(comum.SAIDA / "h3_resumo.csv", index=False)
     print(res.to_string(index=False))
