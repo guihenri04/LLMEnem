@@ -1,0 +1,17 @@
+# Registro de decisões (rodada 2)
+
+Decisões tomadas durante a rodada 2, executada de forma autônoma na madrugada
+de 26/11/2026 (horários em UTC; Brasília = UTC−3).
+
+| Hora (UTC) | Decisão | Motivo |
+|---|---|---|
+| 04:05 | 15 seeds por modelo; mais 5 (total 20) só se o resto terminar até 09:00 UTC | pedido do Guilherme |
+| 04:05 | Llama 2 13B por último e só se a licença tiver sido aprovada | pedido do Guilherme |
+| 04:05 | PRs ficam abertos, sem merge; sem teto de custo na AWS | pedido do Guilherme |
+| 04:08 | OLMo 2 32B Instruct (0325) como modelo extra de H3 | dados de treino indexados no infini-gram (`v4_olmo-2-0325-32b-instruct_llama`), o que dá verdade de campo por questão; corte declarado dez/2023 |
+| 04:08 | OLMo e Llama 2 com `max_tokens` = 1536 | contexto de 4096 tokens; prompt maior que o contexto fica sem resposta (`TX_FIM = prompt_longo`) |
+| 04:10 | Embaralhamento sempre muda a letra da alternativa correta | senão parte das respostas "embaralhadas" seria igual à original e diluiria o teste |
+| 04:10 | Alternativas embaralhadas e modo "só a letra": 3 seeds por modelo | suficiente para a comparação por questão em H3b; o orçamento de tempo vai para as 15 seeds |
+| 04:10 | Teste de memorização com os modelos base (Llama 3 8B, Gemma 3 27B pt, Gemma 4 31B, OLMo 2 32B), geração determinística de 64 tokens a partir da primeira metade do enunciado (até 250 palavras), sem as descrições de figura; só questões com ≥ 60 palavras | modelos instruct não continuam texto cru de forma confiável |
+| 04:12 | Recalibração dos parâmetros de Natureza 2018 e Matemática 2019 e busca no infini-gram feitas por subagentes (Sonnet, raciocínio alto), conferidas antes de usar | trabalho paralelo, como pedido |
+| 04:20 | Pré-registro escrito antes de coletar a rodada 2 (`PREREGISTRO.md`) | — |
