@@ -1,0 +1,58 @@
+  falha (HTTP Error 403: Forbidden); nova tentativa em 65s
+  falha (HTTP Error 403: Forbidden); nova tentativa em 65s
+fase CMD concluída
+  CRZ: 200 consultas à API nesta execução
+  CRZ: 400 consultas à API nesta execução
+  falha (HTTP Error 403: Forbidden); nova tentativa em 65s
+  falha (HTTP Error 403: Forbidden); nova tentativa em 65s
+  CRZ: 600 consultas à API nesta execução
+  falha (HTTP Error 403: Forbidden); nova tentativa em 65s
+  CRZ: 800 consultas à API nesta execução
+  CRZ: 1000 consultas à API nesta execução
+  CRZ: 1200 consultas à API nesta execução
+  CRZ: 1400 consultas à API nesta execução
+  CRZ: 1600 consultas à API nesta execução
+  CRZ: 1800 consultas à API nesta execução
+  falha (HTTP Error 403: Forbidden); nova tentativa em 65s
+  CRZ: 2000 consultas à API nesta execução
+  falha (HTTP Error 403: Forbidden); nova tentativa em 65s
+  CRZ: 2200 consultas à API nesta execução
+  CRZ: 2400 consultas à API nesta execução
+  falha (HTTP Error 403: Forbidden); nova tentativa em 65s
+  CRZ: 2600 consultas à API nesta execução
+fase CRZ concluída
+  ALT: 2800 consultas à API nesta execução
+  falha (HTTP Error 403: Forbidden); nova tentativa em 65s
+  ALT: 3000 consultas à API nesta execução
+  falha (HTTP Error 403: Forbidden); nova tentativa em 65s
+  ALT: 3200 consultas à API nesta execução
+  falha (HTTP Error 403: Forbidden); nova tentativa em 65s
+  ALT: 3400 consultas à API nesta execução
+  falha (HTTP Error 403: Forbidden); nova tentativa em 65s
+  ALT: 3600 consultas à API nesta execução
+fase ALT concluída
+  falha (HTTP Error 403: Forbidden); nova tentativa em 65s
+  BASE: 3800 consultas à API nesta execução
+  falha (HTTP Error 403: Forbidden); nova tentativa em 65s
+  BASE: 4000 consultas à API nesta execução
+  BASE: 4200 consultas à API nesta execução
+  BASE: 4400 consultas à API nesta execução
+  BASE: 4600 consultas à API nesta execução
+  BASE: 4800 consultas à API nesta execução
+  BASE: 5000 consultas à API nesta execução
+fase BASE concluída
+fase SEQ concluída
+             count  max  <lambda_0>
+TIPO                               
+embaralhado     40    0           0
+positivo         6  523           4
+         mean  sum  count
+NU_ANO                   
+2018    0.027    5    185
+2019    0.016    3    185
+2020    0.000    0    185
+2021    0.016    3    185
+2022    0.000    0    185
+2023    0.000    0    185
+2024    0.000    0    185
+2025    0.000    0    185

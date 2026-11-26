@@ -22,3 +22,6 @@ de 26/11/2026 (horários em UTC; Brasília = UTC−3).
 | 05:20 | H1a: vizinhança por θ_EAP de cada área; em H1c, por θ médio das 4 áreas | o lz* combinado soma provas de traços diferentes |
 | 06:05 | Recalibração (subagente) conferida de forma independente: erro médio 0,025–0,029 ponto em amostra nova | — |
 | 06:05 | Parâmetros recalibrados usados só como sensibilidade em H1, como no pré-registro | em 2018 CN 4 itens são estimados (2 mal determinados); reproduzir a nota não garante as curvas, e o lz* depende delas |
+| 06:57 | Busca no infini-gram (subagente) conferida: refiz uma consulta marcada e obtive a mesma contagem | — |
+| 06:57 | H3d fica com poder muito baixo: só 10 de 1480 questões aparecem nos dados do OLMo (7 de inglês, 3 de Matemática 2019, área-edição suspeita); na análise principal sobram 7 | a busca exata quase não acha texto em português num corpus majoritariamente em inglês; o resultado é um piso, não uma medida de contaminação |
+| 06:57 | Regra de marcação do subagente mantida, inclusive o teto de 20 ocorrências por alternativa | evita marcar alternativas genéricas (ex.: "128 + 64 + ... + 1") |
