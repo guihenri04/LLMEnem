@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite it as below."
+title: "LLMs on the ENEM Scale: Does a Language Model's Score Measure the Same Construct as a Student's?"
+type: software
+authors:
+  - family-names: Evangelista
+    given-names: Guilherme
+    affiliation: Universidade Federal de Minas Gerais
+  - family-names: Xavier
+    given-names: Artur
+    affiliation: Universidade Federal de Minas Gerais
+  - family-names: Flores
+    given-names: Victoria
+    affiliation: Universidade Federal de Minas Gerais
+license: MIT
+repository-code: "https://github.com/guihenri04/LLMEnem"
+date-released: 2026-12-06
+keywords:
+  - large language models
+  - item response theory
+  - person fit
+  - ENEM
+  - data contamination

@@ -1,0 +1,11 @@
+# Ambiente da coleta (máquina com GPU), com as versões usadas.
+# O pip freeze completo da máquina está em saida/ambiente.txt.
+vllm==0.34.0
+torch==2.14.0
+transformers==5.22.2
+huggingface-hub==2.4.0
+duckdb==2.0.1
+numpy==2.3.5
+pandas==3.1.1
+pyarrow==26.0.1
+pillow==13.0.0

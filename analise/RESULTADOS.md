@@ -135,7 +135,7 @@ posterior para outro) (`h3.py`, figura `saida/fig_h3.png`):
 
 ## Com a figura em imagem (exploratória)
 
-Fora do pré-registro, a pedido do Guilherme: o Gemma 3 e o Gemma 4 aceitam
+Fora do pré-registro: o Gemma 3 e o Gemma 4 aceitam
 imagem, então as 431 questões com figura foram rodadas de novo com o recorte da
 questão no caderno azul (texto sem as descrições), nas mesmas 15 seeds. As
 questões sem figura reaproveitam as respostas do modo texto
