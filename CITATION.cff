@@ -12,6 +12,7 @@ authors:
   - family-names: Flores
     given-names: Victoria
     affiliation: Universidade Federal de Minas Gerais
+license: MIT
 repository-code: "https://github.com/guihenri04/LLMEnem"
 date-released: 2026-12-06
 keywords:

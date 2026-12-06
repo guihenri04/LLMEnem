@@ -1,6 +1,6 @@
-# Analysis environment: tri/, analise/, questoes/ (no GPU).
-# Versions tested with Python 3.13; the code needs Python >= 3.11 (tomllib).
-# GPU collection: coleta/requirements.txt. INEP data package: enem_dados/scripts/requirements.txt.
+# Ambiente da análise: tri/, analise/, questoes/ (sem GPU).
+# Versões testadas com Python 3.13; o código precisa de Python >= 3.11 (tomllib).
+# Coleta com GPU: coleta/requirements.txt. Pacote de microdados: enem_dados/scripts/requirements.txt.
 duckdb==2.0.1
 numpy==2.5.5
 pandas==3.1.2
@@ -8,4 +8,4 @@ pyarrow==26.0.1
 scipy==1.18.1
 statsmodels==0.15.0
 matplotlib==3.11.2
-pymupdf==2.2          # only for questoes/scripts (PDF extraction)
+pymupdf==2.2          # só para questoes/scripts (extração dos PDFs)
